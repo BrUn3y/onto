@@ -1,6 +1,6 @@
 # Onto — Deskathon development plan
 
-Onto turns a conversation and photos into a project brief, finds local providers, and helps a customer collect and compare quotes. Build one convincing use case first: residential solar in Guadalajara and Zapopan. All product copy, agent responses, and project documentation are in English.
+Onto turns a conversation and photos into a project brief, finds local providers, and helps a customer collect and compare quotes. Build one convincing use case first: residential solar in Guadalajara and Zapopan. The site, demo, and customer-facing agent responses use Mexican Spanish. Repository documentation remains in English.
 
 ## 1. Brand and one-page experience
 
@@ -15,7 +15,7 @@ Onto turns a conversation and photos into a project brief, finds local providers
 3. After user approval, let ADK create an in-app invitation for a registered provider. For external providers, offer call, website, or an editable WhatsApp message with a link to quote; the customer sends it and opening WhatsApp is not proof of delivery.
 4. From an invitation-specific link, allow a provider to accept, decline, or submit a quote. Keep the project and statuses after refresh. Read submitted offers and compare total cost, timing, warranty, and exclusions. Only the customer chooses an offer.
 
-Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini on Vertex AI for the backend. Give ADK concrete tools for saving briefs, finding providers, recording approved invitations, and comparing saved quotes. Gemini is the sole active provider; show OpenAI and Anthropic as “Coming soon.” Do not persist original photos for this release.
+Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini on Vertex AI for the backend. Give ADK concrete tools for saving briefs, finding providers, recording approved invitations, and comparing saved quotes. Gemini is the sole active provider; show OpenAI and Anthropic as “Próximamente.” Do not persist original photos for this release.
 
 ## 3. Verify before publishing
 
