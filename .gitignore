@@ -5,3 +5,6 @@ dist/
 !.env.example
 .DS_Store
 *.local
+/backend/.venv/
+/backend/*.sqlite3*
+__pycache__/
