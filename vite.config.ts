@@ -9,8 +9,9 @@ export default defineConfig(({ mode }) => {
       throw new Error('VITE_ONTO_API_ORIGIN must be an HTTPS origin without a path, e.g. https://api.example.org');
     }
   }
+  const localApiPort = process.env.ONTO_LOCAL_API_PORT ?? '8000';
   return {
     base: './',
-    server: mode === 'workflow' ? { proxy: { '/api': 'http://127.0.0.1:8000' } } : undefined,
+    server: mode === 'workflow' ? { proxy: { '/api': `http://127.0.0.1:${localApiPort}` } } : undefined,
   };
 });
