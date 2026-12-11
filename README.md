@@ -8,7 +8,21 @@ Onto has a static preview and a local quote workflow in Mexican Spanish. The sta
 
 [Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It rotates through five [guided examples](docs/e2e-examples/README.md) on reload: solar, plumbing, web design, cleaning, and painting. The homepage artwork and project card match the current scenario and update when you pick another. Each example lets you edit and approve a draft, simulate invitations, and compare two sample quotes without using an API or contacting providers.
 
-The optional connected solar demo, when configured, is separate from the guided examples. It uses the existing access-code form. The local workflow below supports quote submissions and optional Gemini brief drafting.
+The optional connected solar demo is separate from the guided examples. Depending on the deployment, it either requires an access code or runs without a code and with Gemini disabled. The local workflow below supports quote submissions and optional Gemini brief drafting.
+
+## Development tools and services
+
+| Area | Tools and services | How Onto uses them |
+| --- | --- | --- |
+| Frontend | HTML, CSS, TypeScript, Vite, Node.js, npm | A framework-free interface. Vite serves the dev site, proxies API calls in local workflow mode, and builds the static preview. npm installs from `package-lock.json`; `tsc` checks types before the build. |
+| Local API and storage | Python, uv, FastAPI, Pydantic, Uvicorn, SQLite | uv manages the locked Python environment. FastAPI and Pydantic validate project and quote requests, Uvicorn serves the loopback API, and SQLite stores projects, invitations, and quotes. |
+| Optional AI | Google Agent Development Kit (ADK), Google Gen AI SDK, Gemini on Google Cloud Vertex AI, Google Cloud CLI and Application Default Credentials (ADC) | ADK runs the Gemini brief agent and exposes one approval-gated tool, `save_confirmed_brief`. `gemini-3.5-flash` was tested with live Vertex AI. The Google Cloud CLI configures ADC locally for server-side access; no credentials go into the frontend. |
+| Testing | Python `unittest`, FastAPI `TestClient`, Playwright with Chromium | Backend tests cover the quote API and the ADK runner with a stub model. Playwright tests the local quote workflow in Chromium, including photo attachments and quote comparison. Neither suite needs Google credentials. |
+| Source control, CI, and hosting | Git, GitHub, GitHub CLI (`gh`), GitHub Actions, GitGuardian, GitHub Pages, Google Compute Engine, Caddy | Actions runs the frontend build, API tests, and browser tests. GitGuardian scans for exposed secrets. Pages serves the static `dist/` build; the optional connected API runs separately on a [VM behind Caddy](deploy/vm/README.md). |
+| Development workspace | Deska and the Pi coding agent | Deska is used for task coordination and browser previews. Pi is used for coding and verification. Neither is a runtime dependency of Onto. |
+| Typography and artwork | Fontsource (Inter and Newsreader), Lobe Icons, Unsplash | Fonts and artwork are served locally. See the [model logo notices](public/llm-logo-notices.txt) and the hero photo credit below. |
+
+**Not integrated:** Google Places, external provider messaging, Cloud Run, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation. OpenAI and Anthropic are shown as **Próximamente**; Onto does not call their APIs.
 
 ## Run the static preview
 
