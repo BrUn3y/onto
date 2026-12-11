@@ -17,7 +17,7 @@ Onto turns a conversation and photos into a project brief, finds local providers
 
 Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini on Vertex AI for the backend. Give ADK concrete tools for saving briefs, finding providers, recording approved invitations, and comparing saved quotes. Gemini is the sole active provider; show OpenAI and Anthropic as “Próximamente.” Do not persist original photos for this release.
 
-**Local milestone:** The fictional catalog supports brief confirmation, saved projects, approved invitations, and quotes from a separate tab. The FastAPI prototype uses SQLite; the static preview still works without it. An opt-in text-only Gemini/ADK mode drafts a brief and saves it through an ADK tool after explicit review. The ADK runner and tool are verified with a stub model; a live Vertex AI run with ADC is still required. Photo analysis, Places, external provider contact, Firestore, and cloud deployment remain pending.
+**Local milestone:** The fictional catalog supports brief confirmation, saved projects, approved invitations, and quotes from separate tabs. The FastAPI prototype uses SQLite; the static preview still works without it. The continuous Chromium run passed with live Vertex AI (`gemini-3.5-flash`) and fictional data: Gemini asked a follow-up in Spanish, ADK saved the edited $82,000 MXN budget only after explicit approval, and two quotes appeared automatically and persisted after reload. See the [end-to-end runbook](docs/ONTO-E2E-DRAFT.md). Photo analysis, Places, external provider contact, ADK tools for provider search/invitations/comparison, Firestore, and cloud deployment remain pending.
 
 ## 3. Verify before publishing
 
@@ -29,7 +29,13 @@ Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini
 
 - After the local workflow passes, create a public `onto` GitHub repository, use small commits and pull requests, and publish the static frontend to GitHub Pages after CI passes.
 - Use the existing GCP project `brun3y-d3d2a`. The default is Cloud Run with a dedicated service account and Vertex AI application credentials; Firestore can be provisioned through GCP or Firebase for shared state. `ibm-bob` is available if a VM is needed, but do not change it for frontend work. Keep Places credentials on the server and limit public demo usage.
-- Tag the first verified release `v0.1.0`. To roll back, redeploy the last green frontend build and move API traffic back to the previous healthy Cloud Run revision. Keep database changes backward-compatible.
+- Tag the first verified release `v0.1.0`. For Pages rollback, restore the last known-good frontend with a revert PR and rerun the deployment; for a future Cloud Run rollout, move API traffic back to the previous healthy revision. Keep database changes backward-compatible.
+
+**Static Pages deployment:** The [public preview](https://brun3y.github.io/onto/#demo) was [deployed from `688357b`](https://github.com/BrUn3y/onto/actions/runs/48723176670) after CI and Local API passed. Signed-out Chromium checks at 390 and 1280 px confirmed the solar example, the CFE comparison, the static-mode label, and no API calls or asset errors.
+
+1. For future deployments, verify CI and Local API on the target `main` SHA. Pages uses GitHub Actions; manually run **Deploy to GitHub Pages** on `main` if needed. Publish only `dist/`; keep FastAPI, SQLite, and Vertex AI credentials private.
+2. After deploying, smoke-test the public URL in a signed-out browser on mobile and desktop. Check asset paths under `/onto/`, the CFE exclusion, and the static-mode label. Do not describe this link as the live quote workflow.
+3. Before tagging `v0.1.0`, record the deployed SHA and smoke-test result, retain the continuous live E2E result, and have someone open the final video link without an account. See the [draft release notes](docs/RELEASE-NOTES-v0.1.0.md). Do not create or publish the tag or release without approval.
 
 ## Deskathon submission
 
