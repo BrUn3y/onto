@@ -161,6 +161,13 @@ h1 em, h2 em { color: var(--green); font: italic 520 1.13em/.95 var(--serif); le
 .preview-results .comparison-note { background: var(--sage); color: var(--dark-green); padding: .5rem .55rem; border-radius: .5rem; }
 .workflow-feedback:not(:empty) { margin-top: .6rem; font-size: .82rem; line-height: 1.45; color: var(--dark-green); }
 .workflow-feedback:empty { margin: 0; }
+.brief-review { margin-top: .8rem; }
+.brief-review fieldset { margin: 0; min-inline-size: 0; padding: .8rem; border: 1px solid #dce3d6; border-radius: .65rem; background: var(--card); }
+.brief-review legend { color: var(--dark-green); font-size: .82rem; font-weight: 650; padding-inline: .3rem; }
+.brief-review-fields { display: grid; gap: .55rem; margin-bottom: .75rem; }
+.brief-review label { display: grid; gap: .2rem; font-size: .78rem; }
+.brief-review input, .brief-review textarea { padding: .45rem; min-width: 0; width: 100%; border: 1px solid #ccd5c9; border-radius: .45rem; background: var(--paper); color: var(--ink); }
+.brief-review textarea { resize: vertical; }
 button:disabled { opacity: .65; cursor: default; }
 
 .provider-shell { width: min(100% - 2rem, 42rem); margin: clamp(1.5rem, 5vw, 4rem) auto; }

@@ -104,12 +104,14 @@
                     <button class="send-button" type="submit" aria-label="Enviar mensaje"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
                   </form>
                   <p class="message-error" id="message-error" role="alert" hidden>Escribe un mensaje para continuar.</p>
+                  <p class="workflow-feedback" id="agent-chat-status" role="status"></p>
                   <p class="privacy-note" id="demo-privacy">Esta vista previa usa datos de ejemplo. Tus fotos se quedan en este dispositivo.</p>
                 </div>
               </div>
               <aside class="project-panel" aria-labelledby="project-title">
                 <div class="project-header"><div><span class="kicker panel-kicker">Tu espacio de trabajo</span><h3 id="project-title">Resumen del proyecto</h3></div><span class="project-status" id="project-status">Sin iniciar</span></div>
                 <dl class="brief" id="brief"></dl>
+                <div id="agent-review" hidden></div>
                 <div class="preview-results" id="preview-results"></div>
                 <p class="project-tip" id="project-tip"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Aquí aparecerán los detalles que compartas en la conversación.</span></p>
               </aside>

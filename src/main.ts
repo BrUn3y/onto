@@ -1,7 +1,7 @@
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import './style.css';
-import { ProjectWorkflow, startProviderPage, workflowEnabled, type Brief } from './workflow';
+import { draftWithGemini, errorText, geminiConfigured, ProjectWorkflow, startProviderPage, workflowEnabled, type AgentTurn, type Brief } from './workflow';
 
 type BriefField = keyof Brief;
 type ResultView = 'providers' | 'quotes';
@@ -37,6 +37,8 @@ const attachmentImage = getElement<HTMLImageElement>('attachment-image');
 const attachmentName = getElement('attachment-name');
 const attachmentNotice = getElement('attachment-notice');
 const briefList = getElement('brief');
+const agentReview = getElement('agent-review');
+const agentFeedback = getElement('agent-chat-status');
 const projectStatus = getElement('project-status');
 const projectTip = getElement('project-tip');
 const results = getElement('preview-results');
@@ -47,6 +49,11 @@ const brief: Brief = { scope: '', location: '', timing: '', budget: '' };
 const chatPhotos = new Set<string>();
 let currentField = 0;
 let selectedPhoto: string | undefined;
+let useGemini = false;
+let draftPending = false;
+let conversationGeneration = 0;
+const turns: AgentTurn[] = [];
+const MAX_AGENT_TURNS = 15;
 
 function bubble(text: string, fromUser = false, photoUrl?: string) {
   const message = document.createElement('div');
@@ -132,6 +139,10 @@ function takePhoto() {
   return photo;
 }
 
+function lockComposer(locked: boolean) {
+  composer.querySelectorAll('input, button').forEach((control) => { control.toggleAttribute('disabled', locked); });
+}
+
 function showPrompt() {
   const current = fields[currentField];
   if (!current) {
@@ -160,7 +171,7 @@ function showPrompt() {
     }
     messageInput.value = '';
     messageInput.placeholder = 'Borrador listo. Reinicia para probar de nuevo.';
-    composer.querySelectorAll('input, button').forEach((control) => { control.setAttribute('disabled', ''); });
+    lockComposer(true);
     return;
   }
   bubble(current.question);
@@ -194,8 +205,122 @@ function submitAnswer(input: string) {
   showPrompt();
 }
 
+function showAgentIntro() {
+  bubble('¡Hola! Describe tu proyecto solar con datos de ejemplo. Puedo ayudarte a aclarar los detalles y preparar un borrador.');
+  messageInput.placeholder = 'Describe tu proyecto…';
+  suggestions.replaceChildren(button('Usar el ejemplo solar', 'chip', () => {
+    void submitWithGemini(`${example} La instalación sería en Zapopan.`);
+  }));
+}
+
+async function submitWithGemini(text: string) {
+  if (draftPending || currentField >= fields.length || turns.length >= MAX_AGENT_TURNS) return;
+  const generation = conversationGeneration;
+  const input: AgentTurn = { role: 'user', text };
+  draftPending = true;
+  suggestions.replaceChildren();
+  setMessageError(false);
+  lockComposer(true);
+  agentFeedback.textContent = 'Consultando a Gemini…';
+  let keepLocked = false;
+  try {
+    const reply = await draftWithGemini([...turns, input]);
+    if (conversationGeneration !== generation) return;
+    turns.push(input, { role: 'assistant', text: reply.message });
+    const photo = takePhoto();
+    if (photo) chatPhotos.add(photo);
+    messageInput.value = '';
+    bubble(text, true, photo);
+    bubble(reply.message);
+    currentField = reply.brief ? fields.length : 1;
+    updateBrief();
+    agentFeedback.textContent = '';
+    if (reply.brief) {
+      keepLocked = true;
+      messageInput.placeholder = 'Revisa el borrador para continuar.';
+      showAgentReview(reply.brief);
+    } else if (turns.length >= MAX_AGENT_TURNS) {
+      keepLocked = true;
+      agentFeedback.textContent = 'Esta conversación llegó al límite de la demo. Reinicia y describe el proyecto, la zona, el plazo y el presupuesto en un solo mensaje.';
+    } else messageInput.placeholder = 'Escribe tu respuesta…';
+  } catch (error) {
+    if (conversationGeneration !== generation) return;
+    messageInput.value = text;
+    agentFeedback.textContent = errorText(error);
+  } finally {
+    if (conversationGeneration === generation) {
+      draftPending = false;
+      if (!keepLocked) {
+        lockComposer(false);
+        messageInput.focus();
+      }
+    }
+  }
+}
+
+function showAgentReview(draft: Brief) {
+  const form = document.createElement('form');
+  form.className = 'brief-review';
+  const group = document.createElement('fieldset');
+  const legend = document.createElement('legend');
+  legend.textContent = 'Revisa y edita el borrador';
+  const entries = document.createElement('div');
+  entries.className = 'brief-review-fields';
+  for (const { key, label } of fields) {
+    const field = document.createElement('label');
+    const input = document.createElement(key === 'scope' ? 'textarea' : 'input');
+    field.textContent = label;
+    input.name = key;
+    input.required = true;
+    input.maxLength = 480;
+    input.value = draft[key];
+    field.append(input);
+    entries.append(field);
+  }
+  const save = document.createElement('button');
+  save.type = 'submit';
+  save.className = 'preview-button';
+  save.textContent = 'Confirmar y guardar proyecto';
+  group.append(legend, entries, save);
+  form.append(group);
+  agentReview.replaceChildren(form);
+  agentReview.hidden = false;
+  briefList.hidden = true;
+  form.querySelector<HTMLElement>('textarea')?.focus();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (group.disabled) return;
+    const data = new FormData(form);
+    const approved = Object.fromEntries(fields.map(({ key }) => [key, String(data.get(key) ?? '').trim()])) as Brief;
+    group.disabled = true;
+    resetButton.disabled = true;
+    save.textContent = 'Guardando con ADK…';
+    try {
+      if (await workflow.save(approved, save, true)) {
+        Object.assign(brief, approved);
+        agentReview.replaceChildren();
+        agentReview.hidden = true;
+        briefList.hidden = false;
+        updateBrief();
+        results.querySelector<HTMLElement>('#workflow-heading')?.focus();
+      }
+    } finally {
+      group.disabled = false;
+      resetButton.disabled = false;
+      save.textContent = 'Confirmar y guardar proyecto';
+    }
+  });
+}
+
 function restart(clearSaved = true) {
   if (clearSaved) workflow.reset();
+  conversationGeneration++;
+  draftPending = false;
+  turns.length = 0;
+  agentFeedback.textContent = '';
+  agentReview.replaceChildren();
+  agentReview.hidden = true;
+  briefList.hidden = false;
   const unusedPhoto = takePhoto();
   if (unusedPhoto) URL.revokeObjectURL(unusedPhoto);
   for (const photo of chatPhotos) URL.revokeObjectURL(photo);
@@ -206,9 +331,10 @@ function restart(clearSaved = true) {
   results.replaceChildren();
   messageInput.value = '';
   setMessageError(false);
-  composer.querySelectorAll('input, button').forEach((control) => { control.removeAttribute('disabled'); });
+  lockComposer(false);
   updateBrief();
-  showPrompt();
+  if (useGemini) showAgentIntro();
+  else showPrompt();
 }
 
 photoInput.addEventListener('change', () => {
@@ -240,6 +366,10 @@ composer.addEventListener('submit', (event) => {
     messageInput.focus();
     return;
   }
+  if (useGemini) {
+    void submitWithGemini(messageInput.value.trim());
+    return;
+  }
   submitAnswer(messageInput.value);
   if (currentField < fields.length) messageInput.focus();
   else if (suggestions.firstElementChild instanceof HTMLElement) suggestions.firstElementChild.focus();
@@ -255,7 +385,7 @@ resetButton.addEventListener('click', () => {
 
 async function restoreProject() {
   resetButton.disabled = true;
-  composer.querySelectorAll('input, button').forEach((control) => { control.setAttribute('disabled', ''); });
+  lockComposer(true);
   suggestions.replaceChildren();
   chatLog.replaceChildren();
   bubble('Abriendo el proyecto guardado…');
@@ -279,6 +409,24 @@ async function restoreProject() {
   }
 }
 
+async function initLocalWorkflow() {
+  getElement('demo-mode').textContent = 'Demo local · Sin IA activa';
+  getElement('demo-privacy').textContent = 'Usa datos de ejemplo. El resumen se guarda en el servidor local; tus fotos se quedan en este dispositivo.';
+  resetButton.disabled = true;
+  lockComposer(true);
+  suggestions.replaceChildren();
+  try { useGemini = await geminiConfigured(); } catch { /* Keep the manual workflow available. */ }
+  if (useGemini) {
+    getElement('demo-mode').textContent = 'Gemini en Vertex AI · Demo local';
+    getElement<HTMLSelectElement>('model').options[0].textContent = 'Gemini';
+    getElement('model-note').textContent = 'Gemini ayuda a preparar el borrador. El catálogo de proveedores sigue siendo ficticio.';
+    getElement('demo-privacy').textContent = 'Usa solo datos de ejemplo: el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.';
+  }
+  resetButton.disabled = false;
+  if (workflow.hasSavedProject) void restoreProject();
+  else restart(false);
+}
+
 const providerHash = () => location.hash.startsWith('#cotizar=') ? location.hash.slice(9) : null;
 const token = providerHash();
 window.addEventListener('hashchange', () => { if (token !== providerHash()) location.reload(); });
@@ -289,9 +437,5 @@ if (token !== null) {
   startProviderPage(page, token);
 } else {
   restart(false);
-  if (workflowEnabled) {
-    getElement('demo-mode').textContent = 'Demo local · Sin IA activa';
-    getElement('demo-privacy').textContent = 'Usa datos de ejemplo. El resumen se guarda en el servidor local; tus fotos se quedan en este dispositivo.';
-    if (workflow.hasSavedProject) void restoreProject();
-  }
+  if (workflowEnabled) void initLocalWorkflow();
 }

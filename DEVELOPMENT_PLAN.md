@@ -17,7 +17,7 @@ Onto turns a conversation and photos into a project brief, finds local providers
 
 Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini on Vertex AI for the backend. Give ADK concrete tools for saving briefs, finding providers, recording approved invitations, and comparing saved quotes. Gemini is the sole active provider; show OpenAI and Anthropic as “Próximamente.” Do not persist original photos for this release.
 
-**Local milestone:** The fictional catalog now supports brief confirmation, saved projects, approved invitations, and quotes from a separate tab. The FastAPI prototype uses SQLite; the static preview still works without it. Gemini/ADK, Places, external provider contact, and Firestore are not connected yet.
+**Local milestone:** The fictional catalog supports brief confirmation, saved projects, approved invitations, and quotes from a separate tab. The FastAPI prototype uses SQLite; the static preview still works without it. An opt-in text-only Gemini/ADK mode drafts a brief and saves it through an ADK tool after explicit review. The ADK runner and tool are verified with a stub model; a live Vertex AI run with ADC is still required. Photo analysis, Places, external provider contact, Firestore, and cloud deployment remain pending.
 
 ## 3. Verify before publishing
 
