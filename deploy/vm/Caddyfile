@@ -1,0 +1,22 @@
+{
+	admin off
+}
+
+{$ONTO_API_HOST} {
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Strict-Transport-Security "max-age=86400"
+	}
+
+	@onto path /api/* /healthz
+	handle @onto {
+		request_body {
+			max_size 32768
+		}
+		reverse_proxy api:8000
+	}
+	handle {
+		respond 404
+	}
+}

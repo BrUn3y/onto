@@ -92,6 +92,12 @@ h1 em, h2 em { color: var(--green); font: italic 520 1.13em/.95 var(--serif); le
 .demo-section { background: #e9ede3; border-block: 1px solid #dce3d7; padding-block: clamp(2.9rem, 6.3vw, 5.3rem); }
 .demo-heading { text-align: center; margin: 0 auto 1.7rem; }
 .demo-heading p { max-width: 30rem; margin: .6rem auto 0; }
+.hosted-access { max-width: 32rem; margin: 0 auto 1rem; }
+.hosted-access summary { color: var(--dark-green); cursor: pointer; font-weight: 620; }
+.hosted-access form { padding: .7rem 0; font-size: .86rem; }
+.hosted-access form label { display: block; margin: .6rem 0 .35rem; font-weight: 620; }
+.hosted-access-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hosted-access-controls input { flex: 1 1 12rem; min-width: 0; padding: .4rem .65rem; border: 1px solid #c3d3c5; border-radius: .5rem; }
 .demo-kicker { background: #d9e3d7; color: #335440; border-radius: 999px; padding: .47rem .74rem; }
 .status-dot { width: .44rem; height: .44rem; border-radius: 50%; background: #4c6e53; box-shadow: 0 0 0 2px #4c6e5323; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1fr); max-width: 62.5rem; margin-inline: auto; border: 1px solid #dbe1d6; border-radius: 1.25rem; background: var(--card); overflow: hidden; box-shadow: 0 12px 37px -21px #3454407a; }

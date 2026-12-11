@@ -1,0 +1,50 @@
+name: onto
+services:
+  api:
+    build:
+      context: ../../backend
+      args:
+        ONTO_INSTALL_AGENT: ${ONTO_INSTALL_AGENT:-0}
+    environment:
+      ONTO_HOSTED: '1'
+      ONTO_PAGES_ORIGIN: ${ONTO_PAGES_ORIGIN:?Set the exact HTTPS Pages origin}
+      ONTO_DEMO_KEY: ${ONTO_DEMO_KEY:?Generate a demo access code}
+      ONTO_DB_PATH: /var/lib/onto/onto.sqlite3
+      ONTO_VERTEX_PROJECT: ${ONTO_VERTEX_PROJECT:-}
+      ONTO_VERTEX_LOCATION: ${ONTO_VERTEX_LOCATION:-global}
+      ONTO_VERTEX_MODEL: ${ONTO_VERTEX_MODEL:-}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - onto_data:/var/lib/onto
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: [CMD, /app/.venv/bin/python, /app/healthcheck.py]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+  https:
+    image: caddy:2.10-alpine
+    environment:
+      ONTO_API_HOST: ${ONTO_API_HOST:?Set the public API hostname}
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  onto_data:
+  caddy_data:
+  caddy_config:

@@ -10,9 +10,11 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -155,7 +157,24 @@ def configured_agent() -> BriefAgent | None:
     return vertex_agent(project, model)
 
 
-def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
+def create_app(
+    db_path: Path, agent: BriefAgent | None = None, *, pages_origin: str = "", demo_key: str = ""
+) -> FastAPI:
+    if pages_origin or demo_key:
+        origin = urlsplit(pages_origin)
+        if (
+            origin.scheme != "https" or not origin.hostname or origin.username is not None
+            or origin.port is not None or pages_origin != f"https://{origin.hostname}"
+            or not re.fullmatch(r"[A-Za-z0-9_-]{43,128}", demo_key)
+        ):
+            raise ValueError("Hosted mode requires an exact HTTPS Pages origin and a random URL-safe demo key (43+ characters).")
+
+    def require_demo_key(x_onto_demo_key: Annotated[str | None, Header()] = None):
+        if demo_key and not secrets.compare_digest(demo_key.encode(), (x_onto_demo_key or "").encode()):
+            raise HTTPException(401, "El código de acceso de la demo no es válido.")
+
+    demo_access = [Depends(require_demo_key)]
+
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.db_path = db_path
@@ -166,7 +185,12 @@ def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
             db.close()
         yield
 
-    app = FastAPI(title="Onto local demo API", lifespan=lifespan)
+    app = FastAPI(
+        title="Onto demo API", lifespan=lifespan,
+        docs_url=None if pages_origin else "/docs",
+        redoc_url=None if pages_origin else "/redoc",
+        openapi_url=None if pages_origin else "/openapi.json",
+    )
 
     @app.middleware("http")
     async def no_store(request: Request, call_next):
@@ -180,14 +204,19 @@ def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
 
     def get_agent() -> BriefAgent:
         if agent is None:
-            raise HTTPException(503, "Gemini no está configurado en esta demo local.")
+            raise HTTPException(503, "Gemini no está configurado en esta demo.")
         return agent
 
-    @app.get("/api/capabilities")
+    @app.get("/healthz", include_in_schema=False)
+    def health(db: Db):
+        db.execute("SELECT 1 FROM projects LIMIT 1").fetchone()
+        return {"status": "ok"}
+
+    @app.get("/api/capabilities", dependencies=demo_access)
     def capabilities():
         return {"gemini": agent is not None}
 
-    @app.post("/api/agent/draft", response_model=DraftReply)
+    @app.post("/api/agent/draft", response_model=DraftReply, dependencies=demo_access)
     async def draft_project(request: DraftRequest):
         brief_agent = get_agent()
         try:
@@ -199,7 +228,7 @@ def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
             logger.warning("Gemini draft unavailable (%s)", type(error).__name__)
             raise HTTPException(502, "Gemini no pudo preparar el borrador. Puedes volver a intentar.") from None
 
-    @app.post("/api/agent/projects", status_code=201)
+    @app.post("/api/agent/projects", status_code=201, dependencies=demo_access)
     async def save_agent_project(request: ApprovedBrief, db: Db):
         brief_agent = get_agent()
         check_service_area(request.brief)
@@ -212,7 +241,7 @@ def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
             logger.warning("ADK save tool unavailable (%s)", type(error).__name__)
             raise HTTPException(502, "No se pudo guardar el proyecto con ADK. Puedes volver a intentar.") from None
 
-    @app.post("/api/projects", status_code=201)
+    @app.post("/api/projects", status_code=201, dependencies=demo_access)
     def create_project(brief: Brief, db: Db):
         check_service_area(brief)
         return store_project(brief, db)
@@ -263,7 +292,22 @@ def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
     def submit_quote(quote: Quote, token: Token, db: Db):
         return transition(db, token, "accepted", "quoted", quote)
 
+    if pages_origin:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=[pages_origin],
+            allow_methods=["GET", "POST"],
+            allow_headers=["Authorization", "Content-Type", "X-Onto-Demo-Key"],
+        )
     return app
 
 
-app = create_app(Path(os.environ.get("ONTO_DB_PATH", DEFAULT_DB)), agent=configured_agent())
+pages_origin = os.environ.get("ONTO_PAGES_ORIGIN", "")
+demo_key = os.environ.get("ONTO_DEMO_KEY", "")
+if os.environ.get("ONTO_HOSTED") == "1" and (not pages_origin or not demo_key):
+    raise RuntimeError("Hosted mode requires ONTO_PAGES_ORIGIN and ONTO_DEMO_KEY.")
+
+app = create_app(
+    Path(os.environ.get("ONTO_DB_PATH", DEFAULT_DB)), agent=configured_agent(),
+    pages_origin=pages_origin, demo_key=demo_key,
+)
