@@ -51,6 +51,9 @@ test('guided and public solar modes do not contact the private Gemini API', asyn
   const calls = await mockHosted(context);
   await page.goto(site + '/#demo');
   await expect(page.getByText('Simulación guiada · Sin IA activa')).toBeVisible();
+  await expect(page.locator('#how')).toContainText('el asistente te prepara un enlace de WhatsApp');
+  await page.getByText('¿Qué pasa si mi proveedor no está registrado en Onto?', { exact: true }).click();
+  await expect(page.locator('#faq').getByText('Preparar WhatsApp', { exact: true })).toBeVisible();
   expect(calls).toEqual([]);
   await page.getByRole('link', { name: 'Probar el flujo solar conectado' }).click();
   await expect(page.getByRole('button', { name: 'Activar demo sin código' })).toBeVisible();

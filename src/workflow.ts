@@ -331,8 +331,8 @@ export class ProjectWorkflow {
     }, 'preview-button prepare-whatsapp');
     prepare.setAttribute('aria-haspopup', 'dialog');
     whatsapp.append(
-      element('h4', '¿Onto no puede contactar a tu proveedor?'),
-      element('p', 'Prepara una solicitud de cotización que tú puedes revisar y enviar por WhatsApp.'),
+      element('h4', '¿Tu proveedor no está registrado en Onto?'),
+      element('p', 'Revisa la solicitud de cotización y envíala tú por WhatsApp al contacto que elijas.'),
       prepare,
     );
     this.view.replaceChildren(heading, intro, list, whatsapp, renderComparison(project.providers),

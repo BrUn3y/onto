@@ -278,7 +278,7 @@ async function submitWithGemini(text: string) {
 }
 
 function showWhatsAppHint() {
-  bubble('Si no puedo contactar a tu proveedor, usa «Preparar WhatsApp» en el resumen. Podrás revisar el mensaje con los datos del proyecto, elegir el contacto y enviarlo tú.');
+  bubble('Si tu proveedor no está registrado en Onto, usa «Preparar WhatsApp» en el resumen. Podrás revisar la solicitud de cotización, elegir el contacto y enviarla tú.');
 }
 
 function showAgentReview(draft: Brief) {
