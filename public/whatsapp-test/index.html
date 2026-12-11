@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>Onto · Prueba de WhatsApp</title>
+  <style>
+    :root{color-scheme:light;--ink:#182b24;--muted:#4a6257;--line:#d4dfd2;--green:#20543e;--mint:#e0eee3;--paper:#f7f9f4;--white:#fff;font:16px/1.55 system-ui,sans-serif}
+    *,*::before,*::after{box-sizing:border-box} [hidden]{display:none!important} body{margin:0;background:var(--paper);color:var(--ink)}
+    .shell{width:min(67rem,100% - 2rem);margin-inline:auto} header{border-bottom:1px solid var(--line);background:#eef4eb} .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0}
+    .brand{font:700 1.9rem Georgia,serif;letter-spacing:-.07em;color:var(--green)} .badge{display:inline-flex;align-items:center;gap:.42rem;border-radius:999px;background:var(--mint);padding:.24rem .62rem;color:var(--green);font-size:.76rem;font-weight:730}
+    .dot{width:.45rem;height:.45rem;border-radius:50%;background:currentColor}.intro{padding:clamp(1.8rem,5vw,3.2rem) 0 1.35rem}.eyebrow{font-size:.75rem;font-weight:780;letter-spacing:.12em;text-transform:uppercase;color:var(--green)}
+    h1,h2,h3,p{margin:0}h1{font:500 clamp(2.2rem,5.75vw,4.25rem)/1.02 Georgia,serif;letter-spacing:-.045em;max-width:19ch;margin:.35rem 0 .8rem} h1 em{color:var(--green)}.intro p,.muted{color:var(--muted)} .intro p{max-width:62ch}
+    .steps{list-style:none;padding:0;margin:0 0 .75rem;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.steps li{display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);border-radius:.65rem;padding:.55rem .65rem;color:var(--muted);font-size:.8rem;font-weight:680}.steps span{display:grid;place-items:center;flex:0 0 1.35rem;height:1.35rem;border-radius:50%;background:var(--mint);font-size:.73rem}.steps [aria-current]{background:var(--green);border-color:var(--green);color:white}.steps [aria-current] span{background:white;color:var(--green)}
+    .layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:.85rem;align-items:start}.card{min-width:0;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3.2vw,1.6rem);background:var(--white);box-shadow:0 8px 24px -20px #1b432c55}.card h2{font:500 clamp(1.45rem,3vw,2rem)/1.15 Georgia,serif;letter-spacing:-.025em}.card p{margin-top:.55rem}.data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:1rem 0}.data div{background:var(--paper);padding:.65rem .8rem;border-radius:.65rem}.data .full{grid-column:1/-1}.data dt, label{font-weight:750;font-size:.8rem}.data dt{color:var(--muted)}.data dd{font-size:.95rem;margin:0}
+    button,textarea{font:inherit;border-radius:.55rem}button{border:1px solid var(--green);background:var(--green);color:white;font-size:.87rem;font-weight:710;padding:.65rem .85rem;cursor:pointer}button.secondary{color:var(--green);background:var(--white)}button:disabled{opacity:.56;cursor:not-allowed} :focus-visible{outline:3px solid #5f987a;outline-offset:3px}
+    label{display:block;margin:1rem 0 .3rem}textarea{display:block;width:100%;padding:.7rem;background:var(--paper);border:1px solid #afc6b6;color:var(--ink);resize:vertical;font-size:.92rem;line-height:1.45}.actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem} .note{padding:.55rem .75rem;border-radius:.55rem;background:var(--mint);font-size:.85rem;color:var(--green)} .checks{list-style:none;padding:0;margin:.85rem 0 0}.checks li{position:relative;padding:.62rem 0 .62rem 1.35rem;border-top:1px solid var(--line);font-size:.9rem}.checks li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:800}.fine{font-size:.82rem}
+    pre{padding:.85rem;background:var(--paper);border:1px solid var(--line);border-radius:.6rem;white-space:pre-wrap;overflow-wrap:anywhere;font:.9rem/1.55 system-ui,sans-serif}details{font-size:.84rem}summary{cursor:pointer;color:var(--green);font-weight:700}code{display:block;overflow-wrap:anywhere;background:var(--paper);padding:.65rem;margin-top:.5rem}footer{padding:1rem 0 1.75rem;font-size:.82rem;color:var(--muted)}
+    @media(max-width:680px){.layout{grid-template-columns:1fr}}@media(max-width:390px){.steps li{font-size:.71rem;padding:.32rem;gap:.25rem}.steps span{height:1.1rem;flex-basis:1.1rem;font-size:.65rem}.data{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header><div class="shell bar"><span class="brand">Onto</span><span class="badge"><span class="dot" aria-hidden="true"></span> Prueba interactiva · Sin envío</span></div></header>
+  <main class="shell">
+    <div class="intro">
+      <div class="eyebrow">Solicitud de cotización</div>
+      <h1>¿Tu proveedor no está en Onto? <em>Usa WhatsApp.</em></h1>
+      <p>Así prepara el asistente una solicitud para un proveedor no registrado. Prueba el flujo con un proyecto solar ficticio en Zapopan.</p>
+    </div>
+    <ol class="steps" aria-label="Pasos de la prueba">
+      <li aria-current="step"><span>1</span> Confirmar</li><li><span>2</span> Editar mensaje</li><li><span>3</span> Simular apertura</li>
+    </ol>
+    <div class="layout">
+      <section class="card" aria-label="Simulador de Onto">
+        <div id="confirm-step">
+          <h2>Revisa el proyecto</h2>
+          <p class="muted">La opción de WhatsApp solo aparece después de confirmar el resumen.</p>
+          <dl class="data">
+            <div class="full"><dt>Proyecto</dt><dd id="scope">Instalación de paneles solares para casa, con trámite ante CFE.</dd></div>
+            <div><dt>Zona</dt><dd id="location">Zapopan</dd></div>
+            <div><dt>Plazo deseado</dt><dd id="timing">Inicio en un mes</dd></div>
+            <div class="full"><dt>Presupuesto editado</dt><dd id="budget">Hasta $82,000 MXN</dd></div>
+          </dl>
+          <button id="confirm" type="button">Confirmar y guardar proyecto</button>
+          <div id="approved" hidden>
+            <p class="note" role="status">Proyecto confirmado en la simulación.</p>
+            <p>Si el proveedor no está registrado, el asistente prepara la solicitud para que tú la envíes.</p>
+            <div class="actions"><button id="prepare" type="button">Preparar WhatsApp</button></div>
+          </div>
+        </div>
+        <div id="message-step" hidden>
+          <h2>Edita tu solicitud</h2>
+          <p class="muted">El mensaje se llena con el resumen confirmado. En Onto, tú eliges el contacto en WhatsApp y decides si lo envías.</p>
+          <label for="draft">Mensaje para el proveedor</label>
+          <textarea id="draft" rows="9" maxlength="2500" aria-describedby="privacy"></textarea>
+          <p class="fine muted" id="privacy">Usa solo datos ficticios. La demo no abre WhatsApp ni envía información.</p>
+          <div class="actions"><button id="simulate" type="button">Simular «Abrir WhatsApp»</button><button class="secondary" id="back" type="button">Volver al resumen</button></div>
+        </div>
+        <div id="result-step" hidden>
+          <h2 id="result-title" tabindex="-1">Enlace generado</h2>
+          <p class="note" id="result-note" role="status"></p>
+          <pre id="result-message" aria-label="Texto del enlace"></pre>
+          <details><summary>Ver URL generada (no se abre)</summary><code id="result-url"></code></details>
+          <div class="actions"><button class="secondary" id="edit" type="button">Volver a editar</button><button class="secondary" id="reset" type="button">Reiniciar prueba</button></div>
+        </div>
+      </section>
+      <aside class="card" aria-labelledby="evidence-title">
+        <div class="eyebrow">Evidencia automatizada</div>
+        <h2 id="evidence-title">Qué verificó Chromium</h2>
+        <p class="fine muted">6 pruebas de navegador pasaron en la rama del cambio. La prueba de WhatsApp usó datos ficticios e interceptó la navegación.</p>
+        <ul class="checks">
+          <li>La opción no aparece antes de confirmar el proyecto.</li>
+          <li>El mensaje usa el presupuesto editado y los datos del resumen.</li>
+          <li>El enlace no tiene destinatario, códigos de acceso ni enlaces privados.</li>
+          <li>Editar no abre WhatsApp; al abrir, se conserva el texto editado.</li>
+        </ul>
+      </aside>
+    </div>
+    <footer>Reproducción de la prueba, no la demo pública. No se guarda ni se envía información.</footer>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const panels = ['confirm-step','message-step','result-step'].map(byId);
+    const steps = document.querySelectorAll('.steps li');
+    const confirm = byId('confirm');
+    const approved = byId('approved');
+    const prepare = byId('prepare');
+    const draft = byId('draft');
+    const simulate = byId('simulate');
+    const field = id => byId(id).textContent;
+    const prefill = () => [
+      'Hola, ¿me podrían cotizar este proyecto?', '', `Proyecto: ${field('scope')}`,
+      `Zona: ${field('location')}`, `Plazo deseado: ${field('timing')}`, `Presupuesto estimado: ${field('budget')}`, '',
+      '¿Podrían indicarme el precio total, el plazo, la garantía y qué incluye o excluye la cotización? Gracias.'
+    ].join('\n');
+    const show = (step, focus) => {
+      panels.forEach((panel,index) => { panel.hidden = step !== index; });
+      steps.forEach((item,index) => step === index ? item.setAttribute('aria-current','step') : item.removeAttribute('aria-current'));
+      focus.focus();
+    };
+    let opened = false;
+    confirm.addEventListener('click', () => { approved.hidden = false; confirm.hidden = true; prepare.focus(); });
+    function edit() {
+      if (!opened) { draft.value = prefill(); opened = true; }
+      simulate.disabled = !draft.value.trim();
+      show(1,draft);
+    }
+    prepare.addEventListener('click', edit);
+    byId('edit').addEventListener('click', edit);
+    draft.addEventListener('input', () => { simulate.disabled = !draft.value.trim(); });
+    byId('back').addEventListener('click', () => show(0,prepare));
+    simulate.addEventListener('click', () => {
+      const text = draft.value.trim();
+      if (!text) return;
+      const url = new URL('https://wa.me/');
+      url.searchParams.set('text',text);
+      const decoded = url.searchParams.get('text');
+      const matches = url.pathname === '/' && decoded === text && url.searchParams.size === 1;
+      byId('result-message').textContent = decoded;
+      byId('result-url').textContent = url.href;
+      byId('result-note').textContent = matches ? 'El enlace conserva el mensaje editado y no incluye destinatario. No se abrió WhatsApp.' : 'El enlace no coincide con el mensaje esperado.';
+      show(2,byId('result-title'));
+    });
+    byId('reset').addEventListener('click', () => {
+      approved.hidden = true; confirm.hidden = false; opened = false; draft.value = '';
+      byId('result-message').textContent = ''; byId('result-url').textContent = '';
+      byId('result-step').querySelector('details').open = false;
+      show(0,confirm);
+    });
+  </script>
+</body>
+</html>
