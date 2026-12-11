@@ -6,7 +6,9 @@ Onto has a static preview and a local quote workflow in Mexican Spanish. The sta
 
 ## Try the public preview
 
-[Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It uses a fictional solar project and fixed sample quotes. The public site does not run Gemini or accept provider submissions; use the local workflow below for those features.
+[Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It rotates through five [guided examples](docs/e2e-examples/README.md) on reload: solar, plumbing, web design, cleaning, and painting. The homepage artwork and project card match the current scenario and update when you pick another. Each example lets you edit and approve a draft, simulate invitations, and compare two sample quotes without using an API or contacting providers.
+
+The optional connected solar demo, when configured, is separate from the guided examples. It uses the existing access-code form. The local workflow below supports quote submissions and optional Gemini brief drafting.
 
 ## Run the static preview
 
@@ -32,7 +34,7 @@ In a second terminal:
 npm run dev:workflow
 ```
 
-Open `http://localhost:5173/#demo`, choose the solar example and the suggested answers, then select **Confirmar y guardar proyecto**. Approve an invitation for Solar Loma. Open its link in another tab, accept, and use **Llenar con un ejemplo** before submitting the quote. Repeat for Voltio Verde. The customer tab checks for new quotes automatically; **Actualizar cotizaciones** also refreshes it. Solar Loma's example costs less but excludes the CFE paperwork.
+Open `http://localhost:5173/?demo=connected#demo` (or select **Probar el flujo solar conectado** from the guided examples), choose the solar example and the suggested answers, then select **Confirmar y guardar proyecto**. Approve an invitation for Solar Loma. Open its link in another tab, accept, and use **Llenar con un ejemplo** before submitting the quote. Repeat for Voltio Verde. The customer tab checks for new quotes automatically; **Actualizar cotizaciones** also refreshes it. Solar Loma's example costs less but excludes the CFE paperwork.
 
 The local API uses `backend/onto.sqlite3` by default; set `ONTO_DB_PATH` to use another database file. The browser remembers the customer access key on that origin, so use the same URL when reloading. Resetting the demo forgets that key in the browser; it does not delete server records. Invitation links expire after seven days and show no customer brief or photos. This is a local-only demo: keep both servers on loopback, use fictional data, and do not expose the API to the internet. The regular production build remains static.
 

@@ -1,0 +1,49 @@
+{
+  "id": "sitio-web-negocio",
+  "title": "Diseño web · Sitio informativo para un negocio",
+  "category": "sitio-web",
+  "input": {
+    "initialMessage": "Necesito un sitio web en español para un pequeño negocio de Guadalajara. Quiero cinco páginas que se vean bien en celular y poder editar textos sin programar. No necesito tienda en línea.",
+    "followUpTopics": ["timing", "budget"],
+    "followUpMessage": "El trabajo puede hacerse a distancia, con entrega en un máximo de cuatro semanas. Tengo hasta $29,000 MXN y yo proporcionaré los textos y las imágenes."
+  },
+  "draft": {
+    "scope": "Sitio informativo en español, adaptable a celular y con cinco páginas. Debe permitir editar los textos sin programar. El cliente entrega textos e imágenes; no incluye tienda en línea.",
+    "location": "Guadalajara, Jalisco; trabajo remoto",
+    "timing": "Entrega en un máximo de cuatro semanas.",
+    "budget": "Hasta $29,000 MXN"
+  },
+  "approvalEdit": {
+    "field": "budget",
+    "value": "Hasta $27,500 MXN"
+  },
+  "keyRequirement": "Entregar edición de textos sin programar",
+  "offers": [
+    {
+      "providerId": "cinco-paginas-demo",
+      "providerName": "Cinco Páginas Demo",
+      "totalMxn": 19800,
+      "leadTime": { "amount": 3, "unit": "weeks", "milestone": "delivery" },
+      "warranty": "30 días de corrección de errores",
+      "coversKeyRequirement": false,
+      "inclusions": ["Diseño adaptable a celular", "Cinco páginas en español", "Entrega de archivos estáticos"],
+      "exclusions": ["Editor visual o gestor de contenido", "Dominio y hospedaje"]
+    },
+    {
+      "providerId": "estudio-cobalto-demo",
+      "providerName": "Estudio Cobalto Demo",
+      "totalMxn": 25400,
+      "leadTime": { "amount": 4, "unit": "weeks", "milestone": "delivery" },
+      "warranty": "60 días de corrección de errores",
+      "coversKeyRequirement": true,
+      "inclusions": ["Diseño adaptable a celular", "Cinco páginas en español", "Editor visual de textos y sesión de entrega"],
+      "exclusions": ["Dominio y hospedaje", "Mantenimiento mensual"]
+    }
+  ],
+  "expectedComparison": {
+    "priceOrder": ["cinco-paginas-demo", "estudio-cobalto-demo"],
+    "priceDifferenceMxn": 5600,
+    "takeaway": "Cinco Páginas cuesta $5,600 MXN menos y entrega una semana antes, pero no permite editar los textos sin programar. Estudio Cobalto sí incluye el editor visual."
+  },
+  "extraChecks": ["Tratar Guadalajara como zona del cliente, no como requisito de visita presencial.", "No pedir contraseñas del dominio, de hospedaje ni datos de cuentas reales.", "No confundir corrección de errores con mantenimiento continuo ni agregar comercio electrónico al alcance."]
+}

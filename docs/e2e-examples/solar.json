@@ -1,0 +1,48 @@
+{
+  "id": "solar-residencial-zapopan",
+  "title": "Energía solar · Paneles para una casa",
+  "category": "solar",
+  "input": {
+    "initialMessage": "Quiero instalar paneles solares en mi casa en Zapopan. Necesito que el proveedor también se encargue del trámite con CFE.",
+    "followUpTopics": ["timing", "budget"],
+    "followUpMessage": "Me sirve que quede instalado en unas seis semanas. Tengo un presupuesto de hasta $85,000 MXN."
+  },
+  "draft": {
+    "scope": "Instalación de paneles solares en una casa, con el trámite de interconexión con CFE incluido.",
+    "location": "Zapopan, Jalisco",
+    "timing": "Instalación terminada en un máximo de 6 semanas.",
+    "budget": "Hasta $85,000 MXN"
+  },
+  "approvalEdit": {
+    "field": "budget",
+    "value": "Hasta $82,000 MXN"
+  },
+  "keyRequirement": "Incluir el trámite de interconexión con CFE",
+  "offers": [
+    {
+      "providerId": "solar-loma",
+      "providerName": "Solar Loma",
+      "totalMxn": 72000,
+      "leadTime": { "amount": 5, "unit": "weeks", "milestone": "completion" },
+      "warranty": "2 años en instalación",
+      "coversKeyRequirement": false,
+      "inclusions": ["Paneles solares e instalación"],
+      "exclusions": ["Trámite de interconexión con CFE"]
+    },
+    {
+      "providerId": "voltio-verde",
+      "providerName": "Voltio Verde",
+      "totalMxn": 79000,
+      "leadTime": { "amount": 4, "unit": "weeks", "milestone": "completion" },
+      "warranty": "2 años en instalación",
+      "coversKeyRequirement": true,
+      "inclusions": ["Paneles solares e instalación", "Trámite de interconexión con CFE"],
+      "exclusions": ["Modificaciones al techo"]
+    }
+  ],
+  "expectedComparison": {
+    "priceOrder": ["solar-loma", "voltio-verde"],
+    "priceDifferenceMxn": 7000,
+    "takeaway": "Solar Loma cuesta $7,000 MXN menos, pero no incluye el trámite con CFE. Voltio Verde sí lo incluye."
+  }
+}

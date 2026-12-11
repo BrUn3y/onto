@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import './style.css';
+import { mountExampleDemo } from './demo-examples';
 import {
   ApiError, draftWithGemini, errorText, forgetDemoCode, geminiConfigured, hostedWorkflow, localWorkflow,
   openHostedWorkflow, ProjectWorkflow, startProviderPage, storedDemoCode, workflowEnabled,
@@ -18,6 +19,13 @@ const fields: { key: BriefField; label: string; question: string; suggestions: s
 ];
 
 const example = 'Quiero instalar paneles solares en mi casa e incluir el trámite con CFE.';
+const heroArtwork: Partial<Record<string, { file: string; alt: string; project: string; area: string; icon: string }>> = {
+  plomeria: { file: 'hero-plomeria.svg', alt: 'Ilustración de un lavabo y una fuga en la tubería', project: 'Fuga en un lavabo', area: 'Guadalajara', icon: 'i-drop' },
+  'sitio-web': { file: 'hero-sitio-web.svg', alt: 'Ilustración de un sitio web en una computadora y un celular', project: 'Sitio para un negocio', area: 'Remoto', icon: 'i-screen' },
+  limpieza: { file: 'hero-limpieza.svg', alt: 'Ilustración de un departamento vacío con un trapeador y una cubeta', project: 'Limpieza de departamento', area: 'Zapopan', icon: 'i-spark' },
+  pintura: { file: 'hero-pintura.svg', alt: 'Ilustración de un rodillo y una cubeta de pintura frente a un muro', project: 'Pintura de interiores', area: 'Zapopan', icon: 'i-paint' },
+};
+const solarArtwork = { file: 'solar-home.webp', alt: 'Paneles solares en el techo de una casa con jardín', project: 'Paneles para una casa', area: 'Zapopan', icon: 'i-sun' };
 const providers = [
   { name: 'Solar Loma', price: '$72,000 MXN', scope: '5 semanas · no incluye trámite con CFE' },
   { name: 'Voltio Verde', price: '$79,000 MXN', scope: '4 semanas · incluye trámite con CFE' },
@@ -85,19 +93,23 @@ function button(label: string, style: string, action: () => void) {
   return control;
 }
 
-function updateBrief() {
+function renderBrief(values: Partial<Brief>) {
   const rows = fields.map(({ key, label }) => {
     const row = document.createElement('div');
     row.className = 'brief-row';
     const term = document.createElement('dt');
     term.textContent = label;
     const value = document.createElement('dd');
-    value.textContent = brief[key] || 'Por definir';
-    if (!brief[key]) value.dataset.empty = '';
+    value.textContent = values[key] || 'Por definir';
+    if (!values[key]) value.dataset.empty = '';
     row.append(term, value);
     return row;
   });
   briefList.replaceChildren(...rows);
+}
+
+function updateBrief() {
+  renderBrief(brief);
   projectStatus.textContent = workflow.hasLoadedProject ? 'Guardado'
     : currentField === 0 ? 'Sin iniciar' : currentField < fields.length ? 'En curso' : 'Borrador listo';
   projectTip.hidden = currentField >= fields.length;
@@ -382,11 +394,6 @@ composer.addEventListener('submit', (event) => {
 
 messageInput.addEventListener('input', () => { setMessageError(false); });
 
-resetButton.addEventListener('click', () => {
-  restart();
-  messageInput.focus();
-});
-
 async function restoreProject() {
   resetButton.disabled = true;
   lockComposer(true);
@@ -473,6 +480,74 @@ function initHostedAccess() {
   if (stored) void connect(stored);
 }
 
+function modeLink(id: string, mode?: string) {
+  const url = new URL(location.href);
+  if (mode) url.searchParams.set('demo', mode);
+  else url.searchParams.delete('demo');
+  url.hash = 'demo';
+  const link = getElement<HTMLAnchorElement>(id);
+  link.href = url.href;
+  link.hidden = false;
+}
+
+function showHeroExample(category: string, label: string, offerCount?: number) {
+  const artwork = heroArtwork[category] ?? solarArtwork;
+  const image = getElement<HTMLImageElement>('hero-image');
+  image.src = `${import.meta.env.BASE_URL}assets/${artwork.file}`;
+  image.alt = artwork.alt;
+  image.hidden = false;
+  getElement('hero-example').classList.toggle('hero-illustrated', artwork !== solarArtwork);
+  document.getElementById('hero-example-icon')?.setAttribute('href', `#${artwork.icon}`);
+  getElement('hero-category').textContent = label;
+  getElement('hero-project').textContent = artwork.project;
+  getElement('hero-project-details').textContent = offerCount === undefined
+    ? `Ejemplo solar · ${artwork.area}` : `${offerCount} cotizaciones de ejemplo · ${artwork.area}`;
+}
+
+function initCustomerDemo() {
+  const requestedMode = new URLSearchParams(location.search).get('demo');
+  const connected = localWorkflow || hostedWorkflow;
+  const useConnected = connected && (requestedMode === 'connected' || requestedMode === 'vertex');
+  const useSolarPreview = !localWorkflow && requestedMode === 'solar';
+  if (connected && !useConnected) modeLink('open-connected-demo', 'connected');
+  if (!localWorkflow && !useSolarPreview && !useConnected) modeLink('open-solar-preview', 'solar');
+
+  if (useConnected || useSolarPreview) {
+    modeLink('back-to-examples');
+    getElement('demo-description').textContent = 'Planea una instalación solar para tu casa. Esta modalidad admite tus propios mensajes con datos ficticios.';
+    showHeroExample('solar', 'Energía solar');
+    resetButton.addEventListener('click', () => {
+      restart();
+      messageInput.focus();
+    });
+    restart(false);
+    if (useConnected && localWorkflow) void initLocalWorkflow();
+    else if (useConnected && hostedWorkflow) initHostedAccess();
+    return;
+  }
+
+  getElement('example-options').hidden = false;
+  composer.closest('.workspace')?.classList.add('workspace-guided');
+  composer.hidden = true;
+  getElement('demo-mode').textContent = 'Simulación guiada · Sin IA activa';
+  getElement('demo-privacy').textContent = 'Todo es ficticio. No se envían datos ni se guardan proyectos; al recargar empieza otro ejemplo.';
+  const stages = { empty: 'Sin iniciar', started: 'En curso', review: 'Borrador listo', confirmed: 'Confirmado' };
+  mountExampleDemo({
+    selector: getElement<HTMLSelectElement>('example-select'),
+    reset: resetButton, chat: chatLog, suggestions, review: agentReview, results, write: bubble, fields,
+    showScenario({ title, category, offers }) {
+      showHeroExample(category, title.split(' · ')[0], offers.length);
+      getElement('example-title').textContent = title;
+    },
+    showBrief(values, stage) {
+      renderBrief(values);
+      briefList.hidden = stage === 'review';
+      projectStatus.textContent = stages[stage];
+      projectTip.hidden = stage === 'review' || stage === 'confirmed';
+    },
+  });
+}
+
 const providerHash = () => location.hash.startsWith('#cotizar=') ? location.hash.slice(9) : null;
 const token = providerHash();
 window.addEventListener('hashchange', () => { if (token !== providerHash()) location.reload(); });
@@ -482,7 +557,5 @@ if (token !== null) {
   page.hidden = false;
   startProviderPage(page, token);
 } else {
-  restart(false);
-  if (localWorkflow) void initLocalWorkflow();
-  else if (hostedWorkflow) initHostedAccess();
+  initCustomerDemo();
 }

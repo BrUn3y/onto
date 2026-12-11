@@ -1,0 +1,49 @@
+{
+  "id": "limpieza-entrega-departamento",
+  "title": "Limpieza · Departamento vacío antes de entregar las llaves",
+  "category": "limpieza",
+  "input": {
+    "initialMessage": "Busco limpieza profunda para entregar un departamento vacío de aproximadamente 80 m² en Zapopan. Hay dos baños y necesito que limpien el interior del horno. No hay que hacer ninguna mudanza.",
+    "followUpTopics": ["timing", "budget"],
+    "followUpMessage": "El servicio tiene que quedar terminado dentro de cinco días, antes de entregar las llaves. Puedo pagar hasta $3,200 MXN."
+  },
+  "draft": {
+    "scope": "Limpieza profunda de departamento vacío de aproximadamente 80 m², con dos baños e interior del horno. No incluye mudanza.",
+    "location": "Zapopan, Jalisco",
+    "timing": "Servicio terminado dentro de 5 días, antes de entregar las llaves.",
+    "budget": "Hasta $3,200 MXN"
+  },
+  "approvalEdit": {
+    "field": "timing",
+    "value": "Servicio terminado dentro de 3 días, antes de entregar las llaves."
+  },
+  "keyRequirement": "Incluir la limpieza del interior del horno",
+  "offers": [
+    {
+      "providerId": "turno-limpio-demo",
+      "providerName": "Turno Limpio Demo",
+      "totalMxn": 2400,
+      "leadTime": { "amount": 4, "unit": "days", "milestone": "completion" },
+      "warranty": "Reportar áreas omitidas dentro de 24 horas",
+      "coversKeyRequirement": true,
+      "inclusions": ["Limpieza profunda de 80 m²", "Dos baños e interior del horno", "Insumos de limpieza"],
+      "exclusions": ["Retiro de escombros", "Cristales exteriores en altura"]
+    },
+    {
+      "providerId": "brillo-a-tiempo-demo",
+      "providerName": "Brillo a Tiempo Demo",
+      "totalMxn": 2850,
+      "leadTime": { "amount": 2, "unit": "days", "milestone": "completion" },
+      "warranty": "Reportar áreas omitidas dentro de 48 horas",
+      "coversKeyRequirement": true,
+      "inclusions": ["Limpieza profunda de 80 m²", "Dos baños e interior del horno", "Insumos de limpieza"],
+      "exclusions": ["Lavado de tapicería", "Cristales exteriores en altura"]
+    }
+  ],
+  "expectedComparison": {
+    "priceOrder": ["turno-limpio-demo", "brillo-a-tiempo-demo"],
+    "priceDifferenceMxn": 450,
+    "takeaway": "Ambas ofertas incluyen el horno. Turno Limpio cuesta $450 MXN menos, pero termina en 4 días y no cumple el plazo aprobado de 3 días. Brillo a Tiempo termina en 2 días y sí cumple."
+  },
+  "extraChecks": ["Comparar contra el plazo editado de 3 días, no contra los 5 días del chat.", "Comparar fecha relativa de terminación, no duración de la jornada de limpieza.", "Mostrar la incompatibilidad del plazo sin seleccionar ni rechazar la oferta automáticamente."]
+}

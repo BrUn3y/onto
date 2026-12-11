@@ -16,7 +16,7 @@
   uv run --project backend --locked --extra agent uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8000
   ```
 
-- Run `npm run dev:workflow` in a second terminal (`npm ci` first if dependencies are missing). Open `http://127.0.0.1:5173/#demo` in the fresh browser context and keep the same origin throughout. Check that `GET /api/capabilities` returns `{"gemini":true}` and the UI says **Gemini en Vertex AI · Demo local**. If Vertex AI fails, capture the sanitized error and mark the live run blocked; do not silently substitute the static demo or a stub.
+- Run `npm run dev:workflow` in a second terminal (`npm ci` first if dependencies are missing). Open `http://127.0.0.1:5173/?demo=connected#demo` in the fresh browser context and keep the same origin throughout. Check that `GET /api/capabilities` returns `{"gemini":true}` and the UI says **Demo local · Gemini en Vertex AI**. If Vertex AI fails, capture the sanitized error and mark the live run blocked; do not silently substitute the static demo or a stub.
 - Use only the invented example below. Chat text goes to Vertex AI. Skip photos for this run: they are neither uploaded nor analyzed. All providers are fictional; do not contact any real business.
 
 ## 2. Walk the flow
