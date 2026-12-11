@@ -109,6 +109,7 @@
             </div>
             <nav class="demo-mode-links" aria-label="Modos de la demo">
               <a class="workflow-link" id="open-connected-demo" hidden>Probar el flujo solar conectado</a>
+              <a class="workflow-link" id="open-gemini-demo" hidden>Probar con Gemini (requiere código)</a>
               <a class="workflow-link" id="open-solar-preview" hidden>Describir mi propio proyecto solar</a>
               <a class="workflow-link" id="back-to-examples" hidden>Volver a los ejemplos guiados</a>
             </nav>
@@ -120,7 +121,7 @@
               <button id="public-access-button" class="preview-button" type="button">Activar demo sin código</button>
             </div>
             <form id="hosted-access-form">
-              <p>La vista previa no requiere código. Activa la demo conectada para guardar un proyecto y probar los enlaces de proveedores ficticios. Usa solo datos de ejemplo. Al activar se reinicia el borrador actual.</p>
+              <p id="hosted-code-info">La vista previa no requiere código. Activa la demo conectada para guardar un proyecto y probar los enlaces de proveedores ficticios. Usa solo datos de ejemplo. Al activar se reinicia el borrador actual.</p>
               <label for="demo-code">Código de acceso</label>
               <div class="hosted-access-controls">
                 <input id="demo-code" type="password" autocomplete="off" minlength="43" maxlength="128" pattern="[A-Za-z0-9_\-]{43,128}" required>

@@ -21,11 +21,17 @@ type Provider = {
 type Project = { brief: Brief; providers: Provider[] };
 
 export const localWorkflow = import.meta.env.MODE === 'workflow';
-const apiOrigin = localWorkflow ? '' : (import.meta.env.VITE_ONTO_API_ORIGIN as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+const connectedOrigin = (import.meta.env.VITE_ONTO_API_ORIGIN as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+const geminiOrigin = (import.meta.env.VITE_ONTO_GEMINI_API_ORIGIN as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+export const geminiConfiguredOnPages = !localWorkflow && Boolean(geminiOrigin);
+export const connectedAvailable = localWorkflow || Boolean(connectedOrigin);
+export const privateGeminiSelected = !localWorkflow && new URLSearchParams(location.search).get('demo') === 'gemini';
+const apiOrigin = localWorkflow ? '' : privateGeminiSelected ? geminiOrigin : connectedOrigin;
 export const hostedWorkflow = Boolean(apiOrigin);
-export const publicWorkflow = hostedWorkflow && import.meta.env.VITE_ONTO_PUBLIC_DEMO === '1';
+export const publicWorkflow = !privateGeminiSelected && hostedWorkflow && import.meta.env.VITE_ONTO_PUBLIC_DEMO === '1';
 export let workflowEnabled = localWorkflow;
-const storageKey = publicWorkflow ? `onto-public-project-key:${apiOrigin}`
+const storageKey = privateGeminiSelected ? `onto-gemini-project-key:${apiOrigin}`
+  : publicWorkflow ? `onto-public-project-key:${apiOrigin}`
   : hostedWorkflow ? `onto-project-key:${apiOrigin}` : 'onto-local-project-key';
 const accessKey = `onto-demo-access:${apiOrigin}`;
 const publicAccessKey = `onto-public-demo-active:${apiOrigin}`;
@@ -46,19 +52,28 @@ export async function openPublicWorkflow() {
 }
 
 export function storedDemoCode() {
+  // The private Gemini code is held in memory. A fresh load needs explicit activation.
+  if (privateGeminiSelected) return '';
   try { return sessionStorage.getItem(accessKey) ?? ''; } catch { return ''; }
 }
 
 export function forgetDemoCode() {
+  if (privateGeminiSelected) return;
   try { sessionStorage.removeItem(accessKey); } catch { /* Storage can be blocked. */ }
 }
 
 export async function openHostedWorkflow(code: string) {
-  const capabilities = await api<{ gemini?: boolean } | null>('capabilities', 'GET', undefined, undefined, 8000, code);
+  if (!/^[A-Za-z0-9_-]{43,128}$/.test(code)) throw new Error('Revisa el código de acceso de la demo.');
+  const capabilities = await api<{ gemini?: boolean; publicDemo?: boolean } | null>('capabilities', 'GET', undefined, undefined, 8000, code);
+  if (privateGeminiSelected && (capabilities?.gemini !== true || capabilities.publicDemo === true)) {
+    throw new Error('Gemini no está disponible en esta demo privada. Puedes volver a los ejemplos guiados.');
+  }
   if (typeof capabilities?.gemini !== 'boolean') throw new Error('El servidor no respondió como se esperaba.');
   demoCode = code;
   workflowEnabled = true;
-  try { sessionStorage.setItem(accessKey, code); } catch { /* Keep the code in memory for this page. */ }
+  if (!privateGeminiSelected) {
+    try { sessionStorage.setItem(accessKey, code); } catch { /* Keep the code in memory for this page. */ }
+  }
   return capabilities.gemini === true;
 }
 const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
@@ -124,6 +139,7 @@ function action(text: string, run: (control: HTMLButtonElement) => void, classNa
 
 function inviteUrl(token: string) {
   const url = new URL(location.pathname, location.origin);
+  if (privateGeminiSelected) url.searchParams.set('demo', 'gemini');
   url.hash = `cotizar=${token}`;
   return url.href;
 }

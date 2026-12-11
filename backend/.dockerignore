@@ -3,6 +3,7 @@
 !pyproject.toml
 !uv.lock
 !app.py
+!agent_budget.py
 !briefs.py
 !adk_brief.py
 !healthcheck.py

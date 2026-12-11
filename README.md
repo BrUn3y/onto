@@ -8,7 +8,7 @@ Onto has a static preview and a local quote workflow in Mexican Spanish. The sta
 
 [Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It rotates through five [guided examples](docs/e2e-examples/README.md) on reload: solar, plumbing, web design, cleaning, and painting. The homepage artwork and project card match the current scenario and update when you pick another. Each example lets you edit and approve a draft, simulate invitations, and compare two sample quotes without using an API or contacting providers.
 
-The optional connected solar demo is separate from the guided examples. Depending on the deployment, it either requires an access code or runs without a code and with Gemini disabled. The local workflow below supports quote submissions and optional Gemini brief drafting.
+The connected public solar demo is separate from the guided examples. In public mode, it runs without a code and does not use AI. A deployment can also offer **Probar con Gemini (requiere código)** against a separate private HTTPS API. It sends chat text to Vertex AI after activation; photos stay in the browser. See the [private Gemini deployment guide](deploy/vm/README.md#optional-private-gemini-demo-from-pages). The local workflow below also supports quote submissions and optional Gemini brief drafting.
 
 ## Development tools and services
 
@@ -83,7 +83,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The Chromium suite starts Vite and the real FastAPI app on dedicated loopback ports (`48170` and `48171`), uses a temporary SQLite database, and runs without Gemini or Google credentials. It attaches a synthetic PNG to a solar conversation, checks the local preview, saves the brief after approval, collects two fictional quotes in separate tabs, and checks what survives a reload. It verifies that the photo stays in the customer tab and is never sent to the API. A second check covers removing an attachment and rejecting invalid ones. The same suite runs in the **Browser E2E** GitHub Actions workflow.
+The Chromium suite starts Vite and the real FastAPI app on dedicated loopback ports (`48170` and `48171`), uses a temporary SQLite database, and runs without Gemini or Google credentials. It attaches a synthetic PNG to a solar conversation, checks the local preview, saves the brief after approval, collects two fictional quotes in separate tabs, and checks what survives a reload. It verifies that the photo stays in the customer tab and is never sent to the API. A second check covers removing an attachment and rejecting invalid ones. Browser tests on `48172` use mocked HTTPS origins to verify that guided, public, and private Gemini modes stay separate, activation rejects invalid codes, and private provider invitations work without a demo code. No live Vertex service is called in CI. The same suite runs in the **Browser E2E** GitHub Actions workflow.
 
 ## Project files
 
