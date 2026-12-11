@@ -13,18 +13,24 @@ model=${ONTO_VERTEX_MODEL:-gemini-3.5-flash}
 location=${ONTO_VERTEX_LOCATION:-global}
 identity="onto-gemini-demo@${project}.iam.gserviceaccount.com"
 container_host="${region}-docker.pkg.dev"
+build_method=${ONTO_BUILD_METHOD:-docker}
 
 cd -- "$(dirname -- "$0")/../.."
 revision=$(git rev-parse HEAD)
-if [[ ${1:-} != "$revision" ]] || [[ -n $(git status --porcelain -- backend) ]]; then
-  printf 'Pass the exact reviewed commit SHA from a clean backend checkout.\n' >&2
+if [[ ${1:-} != "$revision" ]] || [[ -n $(git status --porcelain -- backend deploy/cloud-run) ]]; then
+  printf 'Pass the exact reviewed commit SHA from a clean deployment checkout.\n' >&2
   exit 1
 fi
 if ! git cat-file -e "$revision:backend/agent_budget.py" 2>/dev/null; then
   printf 'This revision does not include the hosted Gemini request limits.\n' >&2
   exit 1
 fi
-for program in gcloud docker curl openssl python3; do command -v "$program" >/dev/null; done
+for program in gcloud curl openssl python3; do command -v "$program" >/dev/null; done
+case "$build_method" in
+  docker) command -v docker >/dev/null ;;
+  cloud-build) ;;
+  *) printf 'ONTO_BUILD_METHOD must be docker or cloud-build.\n' >&2; exit 1 ;;
+esac
 [[ -n $(gcloud auth list --filter=status:ACTIVE --format='value(account)') ]] || {
   printf 'Open or authorize Cloud Shell in the browser before deploying.\n' >&2
   exit 1
@@ -57,9 +63,28 @@ gcloud secrets add-iam-policy-binding "$secret" --member="serviceAccount:${ident
   --role=roles/secretmanager.secretAccessor --project "$project" --quiet >/dev/null
 
 image="${container_host}/${project}/${repo}/${service}:${revision}"
-gcloud auth configure-docker "$container_host" --quiet
-docker build --platform linux/amd64 --build-arg ONTO_INSTALL_AGENT=1 --tag "$image" backend
-docker push "$image"
+if [[ $build_method == cloud-build ]]; then
+  builder_name=onto-gemini-builder
+  builder="${builder_name}@${project}.iam.gserviceaccount.com"
+  gcloud services enable cloudbuild.googleapis.com --project "$project"
+  if ! gcloud iam service-accounts describe "$builder" --project "$project" >/dev/null 2>&1; then
+    gcloud iam service-accounts create "$builder_name" --display-name 'Onto Gemini image builder' --project "$project"
+  fi
+  gcloud artifacts repositories add-iam-policy-binding "$repo" --location "$region" --project "$project" \
+    --member="serviceAccount:${builder}" --role=roles/artifactregistry.writer --quiet >/dev/null
+  gcloud projects add-iam-policy-binding "$project" --member="serviceAccount:${builder}" \
+    --role=roles/logging.logWriter --condition=None --quiet >/dev/null
+  gcloud builds submit --no-source --config=deploy/cloud-run/cloudbuild.yaml --region "$region" --project "$project" \
+    --service-account="projects/${project}/serviceAccounts/${builder}" \
+    --substitutions="_REVISION=${revision},_IMAGE=${image}" --suppress-logs
+else
+  gcloud auth configure-docker "$container_host" --quiet
+  docker build --platform linux/amd64 --build-arg ONTO_INSTALL_AGENT=1 --tag "$image" backend
+  if ! docker push "$image"; then
+    printf 'Image push failed; no Cloud Run deployment was attempted. For a network failure, retry with ONTO_BUILD_METHOD=cloud-build.\n' >&2
+    exit 1
+  fi
+fi
 
 # Start with Cloud Run IAM required; validate the app-level gate before allowing anonymous HTTP.
 gcloud run deploy "$service" --image "$image" --region "$region" --project "$project" \
