@@ -117,9 +117,12 @@ unset key identity_token
 # The browser does not send Google credentials. Cost-bearing routes still enforce the Onto key.
 gcloud run services update "$service" --region "$region" --project "$project" --no-invoker-iam-check
 verify_browser_access() {
-  curl --fail --silent --show-error --max-time 55 "$url/healthz" &&
-    [[ $(curl --silent --show-error --max-time 55 --header "Origin: $origin" --output /dev/null \
-      --write-out '%{http_code}' "$url/api/capabilities") == 401 ]] &&
+  # Test the same public URLs as Pages. The run.app frontend can return its own 404 at /healthz.
+  [[ $(curl --silent --show-error --max-time 55 --header "Origin: $origin" --output /dev/null \
+    --write-out '%{http_code}' "$url/api/capabilities") == 401 ]] &&
+    [[ $(curl --silent --show-error --max-time 55 --header "Origin: $origin" \
+      --header 'Content-Type: application/json' --data-binary "$draft_payload" --output /dev/null \
+      --write-out '%{http_code}' "$url/api/agent/draft") == 401 ]] &&
     curl --fail --silent --show-error --max-time 55 --request OPTIONS --dump-header - --output /dev/null \
       --header "Origin: $origin" --header 'Access-Control-Request-Method: POST' \
       --header 'Access-Control-Request-Headers: content-type,x-onto-demo-key' "$url/api/agent/draft" | \

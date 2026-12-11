@@ -20,6 +20,8 @@ If a Docker push from Cloud Shell fails to connect to `*.pkg.dev`, repeat the co
 
 The script defaults to `gemini-3.5-flash` and Vertex's `global` location, testing one brief with real inference before making the API reachable from GitHub Pages. It uses a dedicated Cloud Run service account for ADC, a randomly generated code from Secret Manager, and app-level code checks for Gemini. The code is kept only in browser memory, so opening a fresh owner session or reloading requires activation again. Provider links use their independent tokens and never require this code. The Pages origin must match the exact host, `https://brun3y.github.io`. CORS is not authentication.
 
+The public smoke test checks that the routes used by Pages reach the app and reject requests without the Onto code (`401`), and that the Pages origin passes CORS preflight. It does not use `/healthz`: the `run.app` frontend can return its own `404` on that path even while the API is healthy. Failed checks restore the Cloud Run IAM requirement.
+
 When the smoke test passes, set **only** `VITE_ONTO_GEMINI_API_ORIGIN` to the reported Cloud Run origin (no path) in the repository's Actions variables, then run **Deploy to GitHub Pages** from `main`. Keep both `VITE_ONTO_API_ORIGIN` and `VITE_ONTO_PUBLIC_DEMO` as-is. In a fresh browser session, verify that the public demo still works without code; then verify the Gemini view rejects missing/incorrect code and completes a fictitious brief, invitation and quote with a valid code. An authorized operator can retrieve the code from the `onto-gemini-demo-code` secret in their own Cloud Console or terminal. Never paste it into chat, a CI variable or a URL.
 
 ## Disable only the Gemini demo
