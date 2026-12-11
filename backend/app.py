@@ -18,6 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from agent_budget import HostedAgentBudget, SCHEMA as AGENT_BUDGET_SCHEMA
 from briefs import ApprovedBrief, Brief, BriefAgent, DraftReply, DraftRequest
 
 logger = logging.getLogger(__name__)
@@ -176,7 +177,7 @@ def store_project(brief: Brief, db: sqlite3.Connection, *, public_demo: bool = F
     return {"projectKey": key, "project": project_snapshot(db, hashed_key)}
 
 
-def configured_agent() -> BriefAgent | None:
+def configured_agent(*, hosted: bool = False) -> BriefAgent | None:
     project = os.environ.get("ONTO_VERTEX_PROJECT", "").strip()
     model = os.environ.get("ONTO_VERTEX_MODEL", "").strip()
     if not project and not model:
@@ -187,7 +188,7 @@ def configured_agent() -> BriefAgent | None:
         from adk_brief import vertex_agent
     except ImportError as error:
         raise RuntimeError("Install the agent extra with uv sync --project backend --extra agent.") from error
-    return vertex_agent(project, model)
+    return vertex_agent(project, model, hosted=hosted)
 
 
 def create_app(
@@ -213,6 +214,15 @@ def create_app(
             raise HTTPException(401, "El código de acceso de la demo no es válido.")
 
     demo_access = [Depends(require_demo_key)]
+    agent_budget = HostedAgentBudget(lambda: connect(db_path)) if pages_origin and agent is not None else None
+
+    @asynccontextmanager
+    async def admit_agent_call(kind: str):
+        if agent_budget is None:
+            yield
+        else:
+            async with agent_budget.admit(kind):
+                yield
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -220,6 +230,8 @@ def create_app(
         db = connect(db_path)
         try:
             db.executescript(SCHEMA)
+            if agent_budget is not None:
+                db.executescript(AGENT_BUDGET_SCHEMA)
             if public_demo:
                 db.executescript(PUBLIC_SCHEMA)
                 with db:
@@ -268,27 +280,29 @@ def create_app(
     @app.post("/api/agent/draft", response_model=DraftReply, dependencies=demo_access)
     async def draft_project(request: DraftRequest):
         brief_agent = get_agent()
-        try:
-            async with asyncio.timeout(AGENT_DEADLINE):
-                return await brief_agent.draft(request)
-        except TimeoutError:
-            raise HTTPException(504, "Gemini tardó demasiado. Puedes volver a intentar.") from None
-        except Exception as error:
-            logger.warning("Gemini draft unavailable (%s)", type(error).__name__)
-            raise HTTPException(502, "Gemini no pudo preparar el borrador. Puedes volver a intentar.") from None
+        async with admit_agent_call("draft"):
+            try:
+                async with asyncio.timeout(AGENT_DEADLINE):
+                    return await brief_agent.draft(request)
+            except TimeoutError:
+                raise HTTPException(504, "Gemini tardó demasiado. Puedes volver a intentar.") from None
+            except Exception as error:
+                logger.warning("Gemini draft unavailable (%s)", type(error).__name__)
+                raise HTTPException(502, "Gemini no pudo preparar el borrador. Puedes volver a intentar.") from None
 
     @app.post("/api/agent/projects", status_code=201, dependencies=demo_access)
     async def save_agent_project(request: ApprovedBrief, db: Db):
         brief_agent = get_agent()
         check_service_area(request.brief)
-        try:
-            async with asyncio.timeout(AGENT_DEADLINE):
-                return await brief_agent.save(lambda: store_project(request.brief, db))
-        except TimeoutError:
-            raise HTTPException(504, "Gemini tardó demasiado. El borrador sigue disponible para volver a intentar.") from None
-        except Exception as error:
-            logger.warning("ADK save tool unavailable (%s)", type(error).__name__)
-            raise HTTPException(502, "No se pudo guardar el proyecto con ADK. Puedes volver a intentar.") from None
+        async with admit_agent_call("save"):
+            try:
+                async with asyncio.timeout(AGENT_DEADLINE):
+                    return await brief_agent.save(lambda: store_project(request.brief, db))
+            except TimeoutError:
+                raise HTTPException(504, "Gemini tardó demasiado. El borrador sigue disponible para volver a intentar.") from None
+            except Exception as error:
+                logger.warning("ADK save tool unavailable (%s)", type(error).__name__)
+                raise HTTPException(502, "No se pudo guardar el proyecto con ADK. Puedes volver a intentar.") from None
 
     @app.post("/api/projects", status_code=201, dependencies=demo_access)
     def create_project(brief: Brief, db: Db):
@@ -368,6 +382,6 @@ if public_demo and not hosted:
     raise RuntimeError("ONTO_PUBLIC_DEMO is only available in hosted mode.")
 
 app = create_app(
-    Path(os.environ.get("ONTO_DB_PATH", DEFAULT_DB)), agent=configured_agent(),
+    Path(os.environ.get("ONTO_DB_PATH", DEFAULT_DB)), agent=configured_agent(hosted=bool(pages_origin)),
     pages_origin=pages_origin, demo_key=demo_key, public_demo=public_demo,
 )

@@ -13,7 +13,7 @@ RUN case "$ONTO_INSTALL_AGENT" in \
       *) exit 1 ;; \
     esac
 
-COPY app.py briefs.py adk_brief.py healthcheck.py ./
+COPY app.py agent_budget.py briefs.py adk_brief.py healthcheck.py ./
 RUN groupadd --gid 10001 onto && useradd --uid 10001 --gid 10001 --no-create-home onto \
     && install -d -o onto -g onto -m 0700 /var/lib/onto
 USER 10001:10001

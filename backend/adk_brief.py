@@ -4,6 +4,7 @@ from collections.abc import Callable
 from contextlib import aclosing
 
 from google.adk.agents import Agent
+from google.adk.agents.run_config import RunConfig
 from google.adk.models import Gemini
 from google.adk.models.base_llm import BaseLlm
 from google.adk.runners import InMemoryRunner
@@ -41,8 +42,9 @@ class DraftOutput(BaseModel):
 
 
 class AdkBriefAgent:
-    def __init__(self, model: BaseLlm):
+    def __init__(self, model: BaseLlm, *, hosted: bool = False):
         self.model = model
+        self.hosted = hosted
 
     async def draft(self, request: DraftRequest) -> DraftReply:
         agent = Agent(
@@ -88,14 +90,14 @@ class AdkBriefAgent:
                     return result[0]
         raise BriefAgentError("ADK did not call the required save tool")
 
-    @staticmethod
-    async def events(agent: Agent, message: str):
+    async def events(self, agent: Agent, message: str):
         runner = InMemoryRunner(agent=agent, app_name="onto")
         try:
             session = await runner.session_service.create_session(app_name=runner.app_name, user_id="local")
             async with aclosing(runner.run_async(
                 user_id=session.user_id, session_id=session.id,
                 new_message=types.Content(role="user", parts=[types.Part.from_text(text=message)]),
+                run_config=RunConfig(max_llm_calls=1) if self.hosted else None,
             )) as events:
                 async for event in events:
                     yield event
@@ -103,7 +105,7 @@ class AdkBriefAgent:
             await runner.close()
 
 
-def vertex_agent(project: str, model: str) -> AdkBriefAgent:
+def vertex_agent(project: str, model: str, *, hosted: bool = False) -> AdkBriefAgent:
     return AdkBriefAgent(Gemini(
         model=model,
         client_kwargs={
@@ -112,4 +114,4 @@ def vertex_agent(project: str, model: str) -> AdkBriefAgent:
             "location": os.environ.get("ONTO_VERTEX_LOCATION", "global"),
         },
         retry_options=types.HttpRetryOptions(attempts=1),
-    ))
+    ), hosted=hosted)

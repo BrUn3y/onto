@@ -9,7 +9,7 @@ When Caddy already serves ports 80 and 443, leave it and any existing Uvicorn pr
 ```sh
 work=$(mktemp -d)
 mkdir "$work/onto-demo"
-cp backend/app.py backend/briefs.py deploy/vm/systemd/install.sh deploy/vm/systemd/onto-demo.service "$work/onto-demo/"
+cp backend/app.py backend/agent_budget.py backend/briefs.py deploy/vm/systemd/install.sh deploy/vm/systemd/onto-demo.service "$work/onto-demo/"
 uv export --project backend --locked --no-default-groups --no-emit-project \
   --format requirements.txt --output-file "$work/onto-demo/requirements.txt"
 tar --format ustar -C "$work" -czf "$work/onto-demo.tar.gz" onto-demo
@@ -22,7 +22,7 @@ After confirming local health, add a site for a dedicated API hostname in the ex
 
 ### Public connected demo on `ibm-bob`
 
-Deploy the current `backend/app.py` in `/opt/onto-demo` before switching modes. Keep `/etc/onto-demo.env` private and leave its demo key intact. With `sudo systemctl edit onto-demo.service`, add a drop-in:
+Deploy the current `backend/app.py` and `backend/agent_budget.py` in `/opt/onto-demo` before switching modes. Keep `/etc/onto-demo.env` private and leave its demo key intact. With `sudo systemctl edit onto-demo.service`, add a drop-in:
 
 ```ini
 [Service]
@@ -43,6 +43,21 @@ Capabilities should return `{"gemini":false,"publicDemo":true}` with no code. Se
 Public mode has no global end date. Each public project and its links expire after 24 hours; expired rows are removed on restart or the next successful project creation. Public projects live in a separate `onto-public.sqlite3` database; the private database is not opened in this mode. Only the fictitious catalog is available. The service caps creation at 30 projects per minute and 500 active projects across all visitors. The allowed `Origin` is a browser restriction, not authentication; the API is public. Owner and provider tokens still protect access to existing projects and invitations. Use only example data.
 
 Disabling GitHub Pages removes the website but does **not** stop the VM API. To take both offline, disable Pages and run `sudo systemctl disable --now onto-demo.service` on `ibm-bob`. To switch back to private mode instead, remove the public-mode drop-in, reload systemd and restart Onto, unset `VITE_ONTO_PUBLIC_DEMO`, and redeploy Pages. Neither option requires changing Caddy or deleting data.
+
+## Optional private Gemini demo from Pages
+
+Keep the public no-code service (including its API origin and database) unchanged. Deploy a **separate HTTPS origin**, SQLite file/volume, and least-privilege Vertex service identity (ADC, no downloaded keys). Build the private image with `ONTO_INSTALL_AGENT=1`, or install with `uv sync --project backend --locked --extra agent` on a VM. Use a single Uvicorn worker/instance with a persistent volume; the default image runs one worker. Configure only on the private server:
+
+- `ONTO_HOSTED=1`, `ONTO_PUBLIC_DEMO=0`, `ONTO_PAGES_ORIGIN=https://brun3y.github.io`.
+- `ONTO_DEMO_KEY`: a fresh random URL-safe code (43–128 characters). Share only through a private channel; never place it in Actions, the Pages build, URLs, recordings, or access logs.
+- `ONTO_VERTEX_PROJECT`, `ONTO_VERTEX_MODEL`, `ONTO_VERTEX_LOCATION` (e.g. `global` if supported by the model). Enable Vertex AI and billing and grant `roles/aiplatform.user` to the dedicated service identity in the target project. Do not configure Vertex on the public server.
+- `ONTO_DB_PATH`: an absolute path on the private writable volume. If reusing the Compose layout, give the services distinct Compose project names, volumes, and hosts. Do not start a second proxy on the same ports; route the separate TLS hostname through the existing proxy instead.
+
+The server limits authenticated requests to 12 drafts in any minute, 30 combined drafts and approved saves in any hour, and 2 concurrent agent requests per process. Rejected credentials never reach ADK or consume the budget; admitted requests count even if Vertex fails. The sliding windows are shared by all users of the private deployment and survive restarts when SQLite is on a persistent volume. On an ephemeral container filesystem (such as the initial Cloud Run demo), instance replacement also resets the database and limits. Over-limit responses use `429` and `Retry-After`. One model call per agent request, no SDK retries, 35-second deadline; output caps are 4,096 tokens for drafts and 1,024 for saves. These are application safeguards, not a hard cloud spend limit; also configure Vertex quotas and billing alerts.
+
+Before linking Pages, verify the private origin answers `/healthz`, unauthenticated/incorrect-code `/api/capabilities` and agent requests return `401`, and authenticated capabilities return `{"gemini":true}`. Verify public capabilities still return `{"gemini":false,"publicDemo":true}`. Only then set the non-secret Actions variable `VITE_ONTO_GEMINI_API_ORIGIN` to the private service's HTTPS origin (no `/api` path) and redeploy Pages. Leave `VITE_ONTO_API_ORIGIN` and `VITE_ONTO_PUBLIC_DEMO=1` unchanged.
+
+From Pages, select **Probar con Gemini (requiere código)** or open `?demo=gemini#demo`. No API request occurs before the code is submitted. The code is kept only in memory; after a reload, re-enter it to restore the separately stored project. Verify a Spanish draft with fictitious text, explicit approval, then quote submission in a clean browser using `?demo=gemini#cotizar=…` (invitation token only). Keep that link and the code out of recordings. Photos stay in the customer browser. To remove Gemini from Pages, unset only `VITE_ONTO_GEMINI_API_ORIGIN` and redeploy. That also removes access from old private invitation links; stop the private service to disable the API itself. Neither step changes the public demo.
 
 ## Fresh VM with Docker Compose
 
@@ -79,4 +94,4 @@ curl -i -X OPTIONS "$API/api/projects" \
 
 Only then set the repository Actions variable `VITE_ONTO_API_ORIGIN` to the API's public HTTPS origin (no `/api` path). The Pages workflow deploys from `main`. Check Pages first without a code, then activate the connected demo and save a fictitious project, approve invitations, submit quotes in separate tabs, and reload the customer page to confirm persistence. No secrets or database files should be included in the Pages build.
 
-To roll back Pages to the static demo, remove `VITE_ONTO_API_ORIGIN` and rerun **Deploy to GitHub Pages** on `main`. To take the VM service offline, run `docker compose down` from `deploy/vm`. Do not use `--volumes`: `onto_data` contains the SQLite database. Back up SQLite with the SQLite backup API or a service-stopped copy before destructive maintenance.
+To roll back Pages to the static demo, remove both `VITE_ONTO_API_ORIGIN` and `VITE_ONTO_GEMINI_API_ORIGIN`, then rerun **Deploy to GitHub Pages** on `main`. To take the VM service offline, run `docker compose down` from `deploy/vm`. Do not use `--volumes`: `onto_data` contains the SQLite database. Back up SQLite with the SQLite backup API or a service-stopped copy before destructive maintenance.

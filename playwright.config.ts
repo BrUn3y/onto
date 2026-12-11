@@ -12,6 +12,16 @@ export default defineConfig({
   use: { baseURL, browserName: 'chromium', serviceWorkers: 'block' },
   webServer: [
     {
+      command: 'npm run dev -- --host 127.0.0.1 --port 48172 --strictPort --bypass-lock',
+      url: 'http://127.0.0.1:48172',
+      env: {
+        VITE_ONTO_API_ORIGIN: 'https://public.onto.example',
+        VITE_ONTO_PUBLIC_DEMO: '1',
+        VITE_ONTO_GEMINI_API_ORIGIN: 'https://private.onto.example',
+      },
+      reuseExistingServer: false,
+    },
+    {
       command: `uv run --project backend --locked python tests/e2e/serve_api.py ${apiPort}`,
       url: `http://127.0.0.1:${apiPort}/healthz`,
       reuseExistingServer: false,

@@ -3,8 +3,9 @@ import '@fontsource-variable/newsreader/wght-italic.css';
 import './style.css';
 import { mountExampleDemo } from './demo-examples';
 import {
-  ApiError, draftWithGemini, errorText, forgetDemoCode, geminiConfigured, hostedWorkflow, localWorkflow,
-  openHostedWorkflow, openPublicWorkflow, ProjectWorkflow, publicWorkflow, startProviderPage,
+  ApiError, connectedAvailable, draftWithGemini, errorText, forgetDemoCode, geminiConfigured,
+  geminiConfiguredOnPages, hostedWorkflow, localWorkflow, openHostedWorkflow, openPublicWorkflow,
+  privateGeminiSelected, ProjectWorkflow, publicWorkflow, startProviderPage,
   storedDemoCode, wasPublicDemoActive, workflowEnabled,
   type AgentTurn, type Brief,
 } from './workflow';
@@ -424,7 +425,7 @@ async function restoreProject() {
 async function initWorkflow(gemini: boolean) {
   workflow.activate();
   useGemini = gemini;
-  const mode = hostedWorkflow ? 'Demo conectada' : 'Demo local';
+  const mode = privateGeminiSelected ? 'Demo privada' : hostedWorkflow ? 'Demo conectada' : 'Demo local';
   getElement('demo-mode').textContent = `${mode} · ${useGemini ? 'Gemini en Vertex AI' : 'Sin IA activa'}`;
   getElement('demo-privacy').textContent = useGemini
     ? 'Usa solo datos de ejemplo: el resumen se guarda en el servidor y el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.'
@@ -457,8 +458,19 @@ function initHostedAccess() {
   const status = getElement('hosted-access-status');
   form.hidden = publicWorkflow;
   publicControls.hidden = !publicWorkflow;
-  panel.open = publicWorkflow;
+  panel.open = publicWorkflow || privateGeminiSelected;
   panel.hidden = false;
+  if (privateGeminiSelected) {
+    panel.querySelector('summary')!.textContent = 'Activar la demo privada con Gemini';
+    getElement('hosted-code-info').textContent = 'Usa el código privado y solo datos de ejemplo. Al usar el chat, el texto se enviará a Gemini en Vertex AI. Las fotos no se envían ni se analizan.';
+    getElement('demo-mode').textContent = 'Demo privada · Requiere código';
+    getElement('gemini-status').textContent = 'Requiere código';
+    chatLog.replaceChildren();
+    bubble('Activa Gemini con el código privado para iniciar la conversación.');
+    suggestions.replaceChildren();
+    lockComposer(true);
+    resetButton.disabled = true;
+  }
 
   async function connect(code: string, userSubmitted = false) {
     if (activate.disabled) return;
@@ -521,13 +533,14 @@ function showHeroExample(category: string, label: string, offerCount?: number) {
 
 function initCustomerDemo() {
   const requestedMode = new URLSearchParams(location.search).get('demo');
-  const connected = localWorkflow || hostedWorkflow;
-  const useConnected = connected && (requestedMode === 'connected' || requestedMode === 'vertex');
+  const useGeminiDemo = privateGeminiSelected && geminiConfiguredOnPages;
+  const useConnected = connectedAvailable && (requestedMode === 'connected' || requestedMode === 'vertex');
   const useSolarPreview = !localWorkflow && requestedMode === 'solar';
-  if (connected && !useConnected) modeLink('open-connected-demo', 'connected');
-  if (!localWorkflow && !useSolarPreview && !useConnected) modeLink('open-solar-preview', 'solar');
+  if (connectedAvailable && !useConnected) modeLink('open-connected-demo', 'connected');
+  if (geminiConfiguredOnPages && !useGeminiDemo) modeLink('open-gemini-demo', 'gemini');
+  if (!localWorkflow && !useSolarPreview && !useConnected && !useGeminiDemo) modeLink('open-solar-preview', 'solar');
 
-  if (useConnected || useSolarPreview) {
+  if (useConnected || useSolarPreview || useGeminiDemo) {
     modeLink('back-to-examples');
     getElement('demo-description').textContent = 'Planea una instalación solar para tu casa. Esta modalidad admite tus propios mensajes con datos ficticios.';
     showHeroExample('solar', 'Energía solar');
@@ -537,7 +550,7 @@ function initCustomerDemo() {
     });
     restart(false);
     if (useConnected && localWorkflow) void initLocalWorkflow();
-    else if (useConnected && hostedWorkflow) initHostedAccess();
+    else if ((useConnected || useGeminiDemo) && hostedWorkflow) initHostedAccess();
     return;
   }
 

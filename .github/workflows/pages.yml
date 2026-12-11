@@ -34,6 +34,7 @@ jobs:
         env:
           VITE_ONTO_API_ORIGIN: ${{ vars.VITE_ONTO_API_ORIGIN }}
           VITE_ONTO_PUBLIC_DEMO: ${{ vars.VITE_ONTO_PUBLIC_DEMO }}
+          VITE_ONTO_GEMINI_API_ORIGIN: ${{ vars.VITE_ONTO_GEMINI_API_ORIGIN }}
 
       - uses: actions/configure-pages@v5
 

@@ -28,6 +28,8 @@ BRIEF = {
     "budget": "Por definir",
 }
 TURNS = {"turns": [{"role": "user", "text": "Quiero instalar paneles solares."}]}
+PAGES = "https://onto.example"
+DEMO_CODE = "d" * 43  # test fixture, not a deployed credential
 
 
 @unittest.skipIf(AdkBriefAgent is None, "requires the optional agent extra")
@@ -35,7 +37,7 @@ class AdkWorkflowTest(unittest.TestCase):
     def setUp(self):
         self.db = Path(self.enterContext(TemporaryDirectory())) / "agent.sqlite3"
 
-    def start(self, *parts):
+    def start(self, *parts, hosted=False):
         class StubGemini(BaseLlm):
             responses: list[Any]
             requests: list[Any] = []
@@ -48,7 +50,8 @@ class AdkWorkflowTest(unittest.TestCase):
                 yield LlmResponse(content=types.Content(role="model", parts=[part]))
 
         model = StubGemini(model="stub", responses=list(parts))
-        client = self.enterContext(TestClient(create_app(self.db, agent=AdkBriefAgent(model))))
+        options = {"pages_origin": PAGES, "demo_key": DEMO_CODE} if hosted else {}
+        client = self.enterContext(TestClient(create_app(self.db, agent=AdkBriefAgent(model, hosted=hosted), **options)))
         return client, model
 
     def stored_projects(self):
@@ -88,6 +91,55 @@ class AdkWorkflowTest(unittest.TestCase):
         self.assertNotIn(project["projectKey"], str(model.requests[2].contents))
         restored = client.get("/api/project", headers={"Authorization": f'Bearer {project["projectKey"]}'})
         self.assertEqual(restored.json(), project["project"])
+
+    def test_private_hosted_adk_requires_a_code_but_the_provider_only_needs_its_invite(self):
+        client, model = self.start(
+            types.Part.from_text(text=json.dumps({"message": "Revisa el borrador.", **BRIEF})),
+            types.Part.from_function_call(name="save_confirmed_brief", args={}),
+            hosted=True,
+        )
+        draft = "/api/agent/draft"
+        save = "/api/agent/projects"
+        for headers in ({"Origin": PAGES}, {"Origin": PAGES, "X-Onto-Demo-Key": "x" * 43}):
+            self.assertEqual(client.get("/api/capabilities", headers=headers).status_code, 401)
+            self.assertEqual(client.post(draft, json=TURNS, headers=headers).status_code, 401)
+            self.assertEqual(client.post(save, json={"approved": True, "brief": BRIEF}, headers=headers).status_code, 401)
+        self.assertEqual(len(model.requests), 0)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM hosted_agent_calls").fetchone()[0], 0)
+        headers = {"Origin": PAGES, "X-Onto-Demo-Key": DEMO_CODE}
+        capabilities = client.get("/api/capabilities", headers=headers)
+        self.assertEqual(capabilities.json(), {"gemini": True})
+        self.assertEqual(capabilities.headers["access-control-allow-origin"], PAGES)
+        self.assertEqual(client.post(draft, json=TURNS, headers=headers).json()["brief"], BRIEF)
+        self.assertLessEqual(model.requests[0].config.max_output_tokens, 4096)
+        self.assertEqual(self.stored_projects(), 0)
+        edited = {**BRIEF, "budget": "Hasta $82,000 MXN"}
+        confirmed = client.post(save, json={"approved": True, "brief": edited}, headers=headers)
+        self.assertEqual(confirmed.status_code, 201, confirmed.text)
+        saved = confirmed.json()
+        self.assertEqual(saved["project"]["brief"], edited)
+        self.assertLessEqual(model.requests[1].config.max_output_tokens, 1024)
+        self.assertNotIn("82,000", str(model.requests[1].contents))
+        owner = {"Authorization": f'Bearer {saved["projectKey"]}', "Origin": PAGES}
+        invited = client.post("/api/project/invitations/solar-loma", headers=owner)
+        self.assertEqual(invited.status_code, 200)
+        invitation = invited.json()["providers"][0]["inviteToken"]
+        provider = {"Authorization": f"Bearer {invitation}", "Origin": PAGES}
+        self.assertEqual(client.get("/api/invitation", headers=provider).json(),
+                         {"providerName": "Solar Loma", "status": "pending"})
+        self.assertEqual(client.post("/api/invitation/accept", headers=provider).json()["status"], "accepted")
+        quote = {"totalMxn": 72000, "weeks": 5, "warranty": "Dos años", "includesCfe": False,
+                 "exclusions": "No incluye el trámite con CFE."}
+        self.assertEqual(client.post("/api/invitation/quote", json=quote, headers=provider).json()["status"], "quoted")
+        self.assertEqual(client.get("/api/project", headers=owner).json()["providers"][0]["quote"], quote)
+        with TestClient(create_app(self.db, pages_origin=PAGES, public_demo=True)) as public:
+            headers = {"Origin": PAGES}
+            self.assertEqual(public.get("/api/capabilities", headers=headers).json(), {"gemini": False, "publicDemo": True})
+            self.assertEqual(public.post(draft, json=TURNS, headers=headers).status_code, 503)
+            self.assertEqual(public.get("/api/project", headers=owner).status_code, 404)
+            self.assertEqual(public.get("/api/invitation", headers=provider).status_code, 404)
+        self.assertEqual(len(model.requests), 2)
 
     def test_no_tool_call_means_no_write_even_if_the_model_claims_success(self):
         client, _ = self.start(types.Part.from_text(text="Ya guardé tu proyecto."))

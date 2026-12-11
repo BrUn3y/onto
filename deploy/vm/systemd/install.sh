@@ -35,7 +35,7 @@ fi
 
 mkdir -m 0755 "$app"
 # The app and venv are immutable to the service user. systemd owns its writable state.
-install -m 0644 app.py briefs.py requirements.txt "$app/"
+install -m 0644 app.py agent_budget.py briefs.py requirements.txt "$app/"
 python3.12 -m venv "$app/.venv"
 "$app/.venv/bin/python" -m pip --isolated --disable-pip-version-check install \
   --index-url https://pypi.org/simple --no-cache-dir --no-compile --only-binary=:all: \
