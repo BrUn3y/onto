@@ -4,6 +4,10 @@ One request. Local providers. Comparable quotes.
 
 Onto has a static preview and a local quote workflow in Mexican Spanish. The static preview uses fictional providers and fixed sample quotes without a server. The local workflow saves a project, generates invitations for fictional providers, and compares quotes submitted in another tab. An opt-in Gemini on Vertex AI mode can prepare the brief and save it through Google ADK. All provider data is fictional. Neither mode searches live listings, uploads photos, or contacts businesses.
 
+## Try the public preview
+
+[Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It uses a fictional solar project and fixed sample quotes. The public site does not run Gemini or accept provider submissions; use the local workflow below for those features.
+
 ## Run the static preview
 
 ```sh
