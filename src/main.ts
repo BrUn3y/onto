@@ -1,9 +1,9 @@
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import './style.css';
+import { ProjectWorkflow, startProviderPage, workflowEnabled, type Brief } from './workflow';
 
-type BriefField = 'scope' | 'location' | 'timing' | 'budget';
-type Brief = Record<BriefField, string>;
+type BriefField = keyof Brief;
 type ResultView = 'providers' | 'quotes';
 
 const fields: { key: BriefField; label: string; question: string; suggestions: string[] }[] = [
@@ -40,6 +40,8 @@ const briefList = getElement('brief');
 const projectStatus = getElement('project-status');
 const projectTip = getElement('project-tip');
 const results = getElement('preview-results');
+const resetButton = getElement<HTMLButtonElement>('reset');
+const workflow = new ProjectWorkflow(results);
 
 const brief: Brief = { scope: '', location: '', timing: '', budget: '' };
 const chatPhotos = new Set<string>();
@@ -85,7 +87,8 @@ function updateBrief() {
     return row;
   });
   briefList.replaceChildren(...rows);
-  projectStatus.textContent = currentField === 0 ? 'Sin iniciar' : currentField < fields.length ? 'En curso' : 'Borrador listo';
+  projectStatus.textContent = workflow.hasLoadedProject ? 'Guardado'
+    : currentField === 0 ? 'Sin iniciar' : currentField < fields.length ? 'En curso' : 'Borrador listo';
   projectTip.hidden = currentField >= fields.length;
 }
 
@@ -133,15 +136,27 @@ function showPrompt() {
   const current = fields[currentField];
   if (!current) {
     const hasCatalog = canShowCatalog();
-    bubble(hasCatalog
-      ? 'Tu borrador está listo. Puedes ver proveedores y cotizaciones de ejemplo sin contactar a nadie.'
-      : 'Tu borrador está listo. La demo solo tiene proveedores de ejemplo para instalaciones solares en Guadalajara y Zapopan. Reiníciala para probar ese caso.');
     suggestions.replaceChildren();
-    if (hasCatalog) {
+    if (workflow.hasLoadedProject) {
+      bubble('Recuperé tu proyecto guardado. Puedes revisar las invitaciones y cotizaciones en el resumen.');
+    } else if (hasCatalog && workflowEnabled) {
+      bubble('Revisa el resumen. Si está correcto, guárdalo para invitar a un proveedor ficticio. Si quieres cambiarlo, reinicia la demo.');
+      const save = button('Confirmar y guardar proyecto', 'chip', async () => {
+        if (await workflow.save({ ...brief }, save)) {
+          suggestions.replaceChildren();
+          updateBrief();
+          results.querySelector<HTMLElement>('#workflow-heading')?.focus();
+        }
+      });
+      suggestions.append(save);
+    } else if (hasCatalog) {
+      bubble('Tu borrador está listo. Puedes ver proveedores y cotizaciones de ejemplo sin contactar a nadie.');
       suggestions.append(button('Ver proveedores de ejemplo', 'chip', () => {
         showResults('providers');
         results.querySelector('button')?.focus();
       }));
+    } else {
+      bubble('Tu borrador está listo. La demo solo tiene proveedores de ejemplo para instalaciones solares en Guadalajara y Zapopan. Reiníciala para probar ese caso.');
     }
     messageInput.value = '';
     messageInput.placeholder = 'Borrador listo. Reinicia para probar de nuevo.';
@@ -179,7 +194,8 @@ function submitAnswer(input: string) {
   showPrompt();
 }
 
-function restart() {
+function restart(clearSaved = true) {
+  if (clearSaved) workflow.reset();
   const unusedPhoto = takePhoto();
   if (unusedPhoto) URL.revokeObjectURL(unusedPhoto);
   for (const photo of chatPhotos) URL.revokeObjectURL(photo);
@@ -232,9 +248,50 @@ composer.addEventListener('submit', (event) => {
 
 messageInput.addEventListener('input', () => { setMessageError(false); });
 
-getElement('reset').addEventListener('click', () => {
+resetButton.addEventListener('click', () => {
   restart();
   messageInput.focus();
 });
 
-restart();
+async function restoreProject() {
+  resetButton.disabled = true;
+  composer.querySelectorAll('input, button').forEach((control) => { control.setAttribute('disabled', ''); });
+  suggestions.replaceChildren();
+  chatLog.replaceChildren();
+  bubble('Abriendo el proyecto guardado…');
+  try {
+    const saved = await workflow.restore();
+    if (saved) {
+      Object.assign(brief, saved);
+      currentField = fields.length;
+      chatLog.replaceChildren();
+      updateBrief();
+      showPrompt();
+    } else if (workflow.hasSavedProject) {
+      bubble('Por ahora no pudimos abrir el proyecto. Intenta de nuevo o reinicia para empezar otro.');
+      suggestions.append(button('Volver a abrir mi proyecto', 'chip', () => void restoreProject()));
+    } else {
+      restart(false);
+      bubble('El proyecto anterior ya no está disponible. Puedes iniciar uno nuevo.');
+    }
+  } finally {
+    resetButton.disabled = false;
+  }
+}
+
+const providerHash = () => location.hash.startsWith('#cotizar=') ? location.hash.slice(9) : null;
+const token = providerHash();
+window.addEventListener('hashchange', () => { if (token !== providerHash()) location.reload(); });
+if (token !== null) {
+  document.querySelectorAll<HTMLElement>('.skip-link, .site-header, #main, .site-footer').forEach((node) => { node.hidden = true; });
+  const page = getElement('provider-page');
+  page.hidden = false;
+  startProviderPage(page, token);
+} else {
+  restart(false);
+  if (workflowEnabled) {
+    getElement('demo-mode').textContent = 'Demo local · Sin IA activa';
+    getElement('demo-privacy').textContent = 'Usa datos de ejemplo. El resumen se guarda en el servidor local; tus fotos se quedan en este dispositivo.';
+    if (workflow.hasSavedProject) void restoreProject();
+  }
+}

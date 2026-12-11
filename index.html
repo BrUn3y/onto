@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f6f5ee">
+    <meta name="referrer" content="no-referrer">
     <meta name="description" content="Cuéntale a Onto qué necesitas. Encuentra proveedores cerca de ti, pide cotizaciones y compara qué incluye cada oferta.">
     <link rel="icon" type="image/svg+xml" href="/assets/onto-mark.svg">
     <title>Onto — Encuentra el equipo ideal para tu proyecto</title>
@@ -83,7 +84,7 @@
           </div>
           <div class="workspace">
             <div class="workspace-bar">
-              <div class="agent-identity"><span class="agent-avatar"><img src="/assets/onto-mark.svg" alt="" width="26" height="26"></span><div><strong>Asistente de Onto</strong><small>Vista previa · Sin IA activa</small></div></div>
+              <div class="agent-identity"><span class="agent-avatar"><img src="/assets/onto-mark.svg" alt="" width="26" height="26"></span><div><strong>Asistente de Onto</strong><small id="demo-mode">Vista previa · Sin IA activa</small></div></div>
               <div class="workspace-actions">
                 <label class="model-picker"><span class="sr-only">Proveedor de IA</span><select id="model" aria-describedby="model-note"><option>Gemini (pronto)</option><option disabled>OpenAI (próximamente)</option><option disabled>Anthropic (próximamente)</option></select><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></label>
                 <span class="sr-only" id="model-note">Esta vista previa usa respuestas predefinidas. No está conectada a Gemini.</span>
@@ -103,7 +104,7 @@
                     <button class="send-button" type="submit" aria-label="Enviar mensaje"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
                   </form>
                   <p class="message-error" id="message-error" role="alert" hidden>Escribe un mensaje para continuar.</p>
-                  <p class="privacy-note">Esta vista previa usa datos de ejemplo. Tus fotos se quedan en este dispositivo.</p>
+                  <p class="privacy-note" id="demo-privacy">Esta vista previa usa datos de ejemplo. Tus fotos se quedan en este dispositivo.</p>
                 </div>
               </div>
               <aside class="project-panel" aria-labelledby="project-title">
@@ -120,11 +121,23 @@
       <section class="shell faq" id="faq" aria-labelledby="faq-title">
         <div class="section-heading"><span class="kicker section-kicker">Antes de empezar</span><h2 id="faq-title">Preguntas <em>frecuentes.</em></h2><p>Lo que necesitas saber antes de probar Onto.</p></div>
         <div class="faq-list">
-          <details><summary>¿Esta demo contacta a negocios reales?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. Esta vista previa muestra proveedores ficticios y cotizaciones de ejemplo. No envía invitaciones ni mensajes.</p></details>
+          <details><summary>¿Esta demo contacta a negocios reales?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. La demo usa proveedores ficticios y no contacta negocios ni envía mensajes.</p></details>
           <details><summary>¿Necesito adjuntar una foto?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. Puedes describir tu proyecto con tus propias palabras o usar el ejemplo. Si eliges una foto, se queda en tu dispositivo.</p></details>
           <details><summary>¿Onto elige un proveedor por mí?<svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></summary><p>No. Onto te ayuda a ver qué incluye cada propuesta. Tú decides a quién contactar y si aceptas alguna oferta.</p></details>
         </div>
       </section>
+    </main>
+
+    <main class="provider-shell" id="provider-page" hidden>
+      <div class="brand"><img src="/assets/onto-logo.svg" alt="Onto" width="117" height="36"></div>
+      <section class="provider-card" aria-labelledby="provider-title">
+        <span class="kicker demo-kicker">Modo proveedor ficticio</span>
+        <h1 id="provider-title" tabindex="-1">Invitación de cotización</h1>
+        <p class="provider-intro">Instalación solar residencial · Demo local</p>
+        <div id="provider-content"></div>
+        <p class="workflow-feedback" id="provider-feedback" role="status"></p>
+      </section>
+      <p class="provider-footnote">No uses datos reales. Regresa a la pestaña del cliente para ver la comparación.</p>
     </main>
 
     <footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="#top" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="103" height="32"></a><span>Proyecto del Deskathon</span><a class="text-link" href="#top">Volver arriba <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a></div></footer>
