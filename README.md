@@ -17,12 +17,16 @@ flowchart TD
     A["GitHub Actions"] -->|Builds with Vite| B["GitHub Pages: static frontend"]
     B -->|Serves HTML, CSS and JavaScript| C["Browser: customer or invited provider"]
     C -->|Guided mode| D["Five scripted scenarios<br/>No API calls or saved projects"]
-    C -->|Public solar demo over HTTPS| E["Compute Engine VM: Caddy → FastAPI<br/>No access code, no AI"]
-    E --> F[("Public SQLite on the VM")]
-    C -->|Private solar demo over HTTPS| G["Cloud Run: FastAPI<br/>Code to start projects or use AI"]
-    G --> H[("Private SQLite<br/>Ephemeral container storage")]
-    G --> I["Google ADK: draft and approved save"]
-    I -->|Server-side credentials| J["Gemini on Vertex AI"]
+    C -->|Public solar demo over HTTPS| E
+    C -->|Private solar demo over HTTPS| G
+
+    subgraph GoogleCloud["Google Cloud"]
+        E["Compute Engine: Caddy → FastAPI<br/>No access code, no AI"] --> F[("Public SQLite on the VM")]
+        G["Cloud Run: FastAPI<br/>Code to start projects or use AI"] --> H[("Private SQLite<br/>Ephemeral container storage")]
+        G --> I["Google ADK: draft and approved save"]
+        I -->|Service account via ADC| J["Gemini on Vertex AI"]
+        K["Secret Manager"] -.->|Supplies the demo code| G
+    end
 ```
 
 - **Quote workflow:** FastAPI stores the confirmed brief, invitations and quotes in the database for the selected mode. The customer uses a project access key, and each fictional provider uses a separate invitation token to submit a quote without seeing the private brief. The customer tab refreshes the comparison as quotes arrive.
@@ -30,6 +34,20 @@ flowchart TD
 - **Local development:** Vite proxies `/api` to FastAPI on loopback. The local workflow uses its own SQLite database and can run with or without Gemini.
 
 See the [public API deployment guide](deploy/vm/README.md) and the [protected Gemini deployment guide](deploy/cloud-run/README.md).
+
+### Google Cloud services
+
+| Service | How Onto uses it |
+| --- | --- |
+| Compute Engine | Hosts the public solar API and its SQLite database on a VM. Caddy handles HTTPS; this mode does not call Vertex AI. |
+| Cloud Run | Runs the separate, code-protected Gemini API as a container. Its SQLite database is temporary. |
+| Vertex AI | Serves the Gemini model that asks follow-up questions and drafts the brief. Google ADK and the Google Gen AI SDK are server-side libraries, not separate hosted services. |
+| Secret Manager | Stores the private demo code and supplies it to the Cloud Run container. The code is not embedded in the Pages build. |
+| Identity and Access Management (IAM) | Grants the Cloud Run service account access to Vertex AI and the demo secret. The API uses Application Default Credentials (ADC) without a downloaded key. |
+| Artifact Registry | Stores the protected API's container image for Cloud Run. |
+| Cloud Build and Cloud Logging | When the Cloud Build deployment path is used, it builds the API image from a GitHub commit, pushes it to Artifact Registry, and sends build logs to Cloud Logging. |
+
+Deployment is run from Cloud Shell using the Google Cloud CLI. Google Places and Firestore are not used by the demo.
 
 ## Development tools and services
 
