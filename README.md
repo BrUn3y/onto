@@ -8,6 +8,20 @@ Onto has a static preview and a local quote workflow in Mexican Spanish. The sta
 
 [Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It uses a fictional solar project and fixed sample quotes. The public site does not run Gemini or accept provider submissions; use the local workflow below for those features.
 
+## Development tools and services
+
+| Area | Tools and services | How Onto uses them |
+| --- | --- | --- |
+| Frontend | HTML, CSS, TypeScript, Vite, Node.js, npm | A framework-free interface. Vite serves the dev site, proxies API calls in local workflow mode, and builds the static preview. npm installs from `package-lock.json`; `tsc` checks types before the build. |
+| Local API and storage | Python, uv, FastAPI, Pydantic, Uvicorn, SQLite | uv manages the locked Python environment. FastAPI and Pydantic validate project and quote requests, Uvicorn serves the loopback API, and SQLite stores projects, invitations, and quotes. |
+| Optional AI | Google Agent Development Kit (ADK), Google Gen AI SDK, Gemini on Google Cloud Vertex AI, Google Cloud CLI and Application Default Credentials (ADC) | ADK runs the Gemini brief agent and exposes one approval-gated tool, `save_confirmed_brief`. `gemini-3.5-flash` was tested with live Vertex AI. The Google Cloud CLI configures ADC locally for server-side access; no credentials go into the frontend. |
+| Testing | Python `unittest`, FastAPI `TestClient`, Playwright with Chromium | Automated backend tests cover the manual API and the ADK runner with a stub model, so CI does not need Google credentials. Playwright was used separately for browser checks, including the live local workflow and the public static preview. |
+| Source control, CI, and hosting | Git, GitHub, GitHub CLI (`gh`), GitHub Actions, GitGuardian, GitHub Pages | Pull requests track changes; Actions runs the frontend build and backend tests, and GitGuardian scans for exposed secrets. GitHub Pages hosts the static `dist/` build only. |
+| Development workspace | Deska and the Pi coding agent | Deska is used for task coordination and browser previews. Pi is used for coding and verification. Neither is a runtime dependency of Onto. |
+| Typography and artwork | Fontsource (Inter and Newsreader), Lobe Icons, Unsplash | Fonts and artwork are served locally. See the [model logo notices](public/llm-logo-notices.txt) and the hero photo credit below. |
+
+**Not integrated:** Google Places, external provider messaging, Cloud Run, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation. OpenAI and Anthropic are shown as **Próximamente**; Onto does not call their APIs.
+
 ## Run the static preview
 
 ```sh
