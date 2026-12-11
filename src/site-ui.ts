@@ -12,3 +12,20 @@ if (soonDialog && soonDescription) {
     });
   }
 }
+
+const videoFrame = document.getElementById('onto-video');
+const videoPlay = document.getElementById('onto-video-play');
+const embedUrl = videoFrame?.dataset.embedUrl;
+if (videoFrame && videoPlay && embedUrl) {
+  videoPlay.hidden = false;
+  videoPlay.addEventListener('click', () => {
+    const player = document.createElement('iframe');
+    player.title = 'Video de presentación de Onto';
+    player.referrerPolicy = 'strict-origin-when-cross-origin';
+    player.allow = 'autoplay; encrypted-media; picture-in-picture';
+    player.allowFullscreen = true;
+    player.src = embedUrl;
+    videoFrame.replaceChildren(player);
+    player.focus();
+  }, { once: true });
+}
