@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Onto — Cotizaciones</title>
+  <link rel="stylesheet" href="app.css">
+  <script src="/__deska/sdk.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="panel">
+    <header class="masthead">
+      <div class="brand"><img src="icon.svg" alt="" width="28" height="28"><span>Onto<span class="brand-dot">.</span></span></div>
+      <span class="eyebrow demo-tag">Demo sin conexión</span>
+    </header>
+
+    <section class="project" aria-labelledby="project-title">
+      <div class="project-title">
+        <p class="eyebrow project-kicker">Proyecto de ejemplo</p>
+        <h1 id="project-title">Energía solar<br>para tu casa<span>.</span></h1>
+      </div>
+      <svg class="solar-art" aria-hidden="true" viewBox="0 0 168 124" fill="none">
+        <circle cx="112" cy="46" r="29" fill="currentColor" fill-opacity=".18"/>
+        <path d="M109 7V0m29 17 6-6m9 34h11M76 23l-7-6M152 70l8 4" stroke="currentColor" stroke-opacity=".6" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M16 91 65 44l68 8-42 52-75-13Z" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="m30 78 74 12M42 66l72 10M54 54l70 10M34 94l48-48m-28 52 45-50m-27 53 44-51M65 100v10m30-9v9m-48 2h65" stroke="currentColor" stroke-opacity=".78" stroke-width="1.35" stroke-linecap="round"/>
+      </svg>
+      <dl class="project-facts">
+        <div><dt>Zona</dt><dd>Zapopan, Jalisco</dd></div>
+        <div><dt>Inicio</dt><dd>Próximo mes</dd></div>
+        <div><dt>Presupuesto</dt><dd>Hasta $85,000 MXN</dd></div>
+      </dl>
+    </section>
+
+    <section class="comparison" aria-labelledby="quotes-title">
+      <div class="section-heading">
+        <h2 id="quotes-title">Cotizaciones</h2>
+        <span class="eyebrow quote-count" id="quote-count">Por precio</span>
+      </div>
+      <label class="requirement">
+        <span><strong>Trámite con CFE indispensable</strong><small>Compara sin ocultar las ofertas que no cumplen.</small></span>
+        <input id="requires-cfe" type="checkbox" role="switch" checked disabled>
+      </label>
+      <p id="comparison-note" class="insight" role="status"></p>
+      <ol id="quotes" class="quote-list" aria-label="Ofertas de menor a mayor precio"></ol>
+      <noscript><p>Activa JavaScript para comparar las cotizaciones de ejemplo.</p></noscript>
+    </section>
+
+    <footer class="panel-footer">
+      <p>Datos ficticios. No contacta a negocios.</p>
+      <button id="reset" type="button" disabled>Restablecer ejemplo</button>
+      <p id="persistence-status" class="persistence" role="status" hidden></p>
+    </footer>
+  </main>
+</body>
+</html>

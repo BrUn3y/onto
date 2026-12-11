@@ -63,7 +63,7 @@ Deployment is run from Cloud Shell using the Google Cloud CLI. Google Places and
 
 **Manual WhatsApp fallback:** After confirming and saving a solar brief, choose **Preparar WhatsApp** to review and edit a quote request prefilled with the project, general location, timing, and budget. Only **Abrir WhatsApp** opens the draft; the customer chooses the recipient and sends it. Onto does not provide a phone number, include access keys or attachments, send messages, track delivery, or collect WhatsApp replies. The [self-contained walkthrough](public/whatsapp-test/index.html) uses fictional data and simulates link creation without opening WhatsApp. After the site is deployed, it is served at `/onto/whatsapp-test/` on GitHub Pages.
 
-**Not integrated:** Google Places, automatic outreach to external providers, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation.
+**Not integrated:** Google Places, automatic outreach to external providers, Firestore, and photo analysis are planned or under evaluation. The [offline Deska panel](#deska-community-panel) is a separate sample, not a client for the connected workflow.
 
 ## Run the static preview
 
@@ -126,9 +126,18 @@ npm run test:e2e
 
 The Chromium suite starts Vite and the real FastAPI app on dedicated loopback ports (`48170` and `48171`), uses a temporary SQLite database, and runs without Gemini or Google credentials. It attaches a synthetic PNG to a solar conversation, checks the local preview, saves the brief after approval, collects two fictional quotes in separate tabs, and checks what survives a reload. It verifies that the photo stays in the customer tab and is never sent to the API. A second check covers removing an attachment and rejecting invalid ones. Browser tests on `48172` use mocked HTTPS origins to verify that guided, public, and private Gemini modes stay separate, activation rejects invalid codes, and private provider invitations work without a demo code. No live Vertex service is called in CI. The same suite runs in the **Browser E2E** GitHub Actions workflow.
 
+## Deska community panel
+
+**Onto — Cotizaciones** is a separate offline panel in [`deska-panel/`](deska-panel/). It compares three fictional solar quotes from Zapopan. The CFE switch distinguishes the lowest price from the lowest price that includes the paperwork. All offers remain visible. The only saved data is the switch setting, stored through the Deska SDK. No Vite server, API, sign-in, or live AI is needed to use the panel.
+
+- **Load locally:** In the Deska desktop app, open **Marketplace → Tuyos → Mis paneles → Crear un panel → Cargar una carpeta** and select `deska-panel/` (the folder that contains `panel.json`).
+- **Verify:** Run `node --test tests/deska-panel.test.mjs`. The package also passes the [official Deska browser preview checker](https://deska.dev/es/docs/panel-debugging) in light and dark themes. Before submitting, load the exact folder in the desktop app and verify keyboard focus, resizing, reload, reset, and operation without network access. The bundled screenshots were captured with the official preview host; verify that they match the desktop rendering.
+- **Submit for review:** From the loaded folder in Deska, choose **Enviar a revisión**. Check the author, version, captures, and empty permissions list before confirming. Suggested release notes: “Primera versión: compara tres cotizaciones solares ficticias de Zapopan y distingue cuáles incluyen el trámite con CFE. Funciona sin conexión y no requiere permisos.” The panel is not listed publicly until Deska approves it. This repository does not upload the package automatically.
+
 ## Project files
 
 - [Development plan](DEVELOPMENT_PLAN.md)
+- [Deska integration plan](DESKA_INTEGRATION_PLAN.md)
 - `public/assets/onto-logo.svg` and `public/assets/onto-mark.svg`: brand masters.
 - `public/assets/onto-logo.png` and `public/assets/onto-mark.png`: transparent PNG exports.
 - Hero photograph: [Watt A Lot on Unsplash](https://unsplash.com/photos/a-house-with-solar-panels-gqpuuF3a2tY). Illustrative only; not a project in the demo catalog.

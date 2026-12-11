@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "onto-cotizaciones",
+  "name": "Onto — Cotizaciones",
+  "version": "0.1.0",
+  "description": "Compara tres cotizaciones solares ficticias y descubre qué incluye cada oferta. Funciona sin conexión.",
+  "author": "BrUn3y",
+  "icon": "icon.svg",
+  "color": "#2e634d",
+  "category": "productivity",
+  "permissions": [],
+  "network": [],
+  "sdk": 1,
+  "contributes": {
+    "panel": { "entry": "index.html", "scope": "workspace", "size": { "width": 560, "height": 740 } }
+  }
+}
