@@ -7,17 +7,17 @@ type Brief = Record<BriefField, string>;
 type ResultView = 'providers' | 'quotes';
 
 const fields: { key: BriefField; label: string; question: string; suggestions: string[] }[] = [
-  { key: 'scope', label: 'Project', question: 'Hi! What are you working on? Describe your project in a sentence, or try the home solar example.', suggestions: ['Try the solar example'] },
-  { key: 'location', label: 'Area', question: 'Where is the project? A city or neighborhood is enough. No street address needed.', suggestions: ['Zapopan, Jalisco', 'Guadalajara, Jalisco'] },
-  { key: 'timing', label: 'Timing', question: 'When would you like the work to start?', suggestions: ['Within a month', 'Flexible timing'] },
-  { key: 'budget', label: 'Budget', question: 'Do you have a budget in mind? A rough amount is enough, or you can leave it open.', suggestions: ['Up to MX$85,000', 'Budget not set'] },
+  { key: 'scope', label: 'Proyecto', question: '¡Hola! ¿Qué tienes en mente? Describe tu proyecto en una frase o prueba el ejemplo de paneles solares.', suggestions: ['Usar el ejemplo solar'] },
+  { key: 'location', label: 'Zona', question: '¿Dónde se hará el proyecto? Con el municipio o la colonia basta. No necesitas dar tu dirección.', suggestions: ['Zapopan, Jalisco', 'Guadalajara, Jalisco'] },
+  { key: 'timing', label: 'Plazo', question: '¿Cuándo te gustaría que empezara el trabajo?', suggestions: ['En el próximo mes', 'Fecha flexible'] },
+  { key: 'budget', label: 'Presupuesto', question: '¿Tienes un presupuesto en mente? Puedes dar un monto aproximado o dejarlo por definir.', suggestions: ['Hasta $85,000 MXN', 'Presupuesto por definir'] },
 ];
 
-const example = 'Install solar panels at home, including the utility paperwork.';
+const example = 'Quiero instalar paneles solares en mi casa e incluir el trámite con CFE.';
 const providers = [
-  { name: 'Solar Loma', price: 'MX$72,000', scope: '5 weeks · utility paperwork excluded' },
-  { name: 'Verde Volt', price: 'MX$79,000', scope: '4 weeks · utility paperwork included' },
-  { name: 'Casa Solar Studio', price: 'MX$84,000', scope: '3 weeks · utility paperwork included' },
+  { name: 'Solar Loma', price: '$72,000 MXN', scope: '5 semanas · no incluye trámite con CFE' },
+  { name: 'Voltio Verde', price: '$79,000 MXN', scope: '4 semanas · incluye trámite con CFE' },
+  { name: 'Estudio Casa Solar', price: '$84,000 MXN', scope: '3 semanas · incluye trámite con CFE' },
 ];
 
 function getElement<ElementType extends HTMLElement>(id: string): ElementType {
@@ -30,6 +30,7 @@ const chatLog = getElement('chat-log');
 const suggestions = getElement('suggestions');
 const composer = getElement<HTMLFormElement>('composer');
 const messageInput = getElement<HTMLInputElement>('message');
+const messageError = getElement('message-error');
 const photoInput = getElement<HTMLInputElement>('photo');
 const attachmentPreview = getElement('attachment-preview');
 const attachmentImage = getElement<HTMLImageElement>('attachment-image');
@@ -50,12 +51,12 @@ function bubble(text: string, fromUser = false, photoUrl?: string) {
   message.className = fromUser ? 'bubble bubble-user' : 'bubble';
   const speaker = document.createElement('span');
   speaker.className = 'sr-only';
-  speaker.textContent = fromUser ? 'You: ' : 'Onto: ';
+  speaker.textContent = fromUser ? 'Tú: ' : 'Onto: ';
   message.append(speaker, text);
   if (photoUrl) {
     const photo = document.createElement('img');
     photo.src = photoUrl;
-    photo.alt = 'Project photo, shown locally';
+    photo.alt = 'Foto del proyecto, visible solo en este dispositivo';
     message.append(photo);
   }
   chatLog.append(message);
@@ -78,38 +79,38 @@ function updateBrief() {
     const term = document.createElement('dt');
     term.textContent = label;
     const value = document.createElement('dd');
-    value.textContent = brief[key] || 'Not set';
+    value.textContent = brief[key] || 'Por definir';
     if (!brief[key]) value.dataset.empty = '';
     row.append(term, value);
     return row;
   });
   briefList.replaceChildren(...rows);
-  projectStatus.textContent = currentField === 0 ? 'Not started' : currentField < fields.length ? 'In progress' : 'Draft ready';
+  projectStatus.textContent = currentField === 0 ? 'Sin iniciar' : currentField < fields.length ? 'En curso' : 'Borrador listo';
   projectTip.hidden = currentField >= fields.length;
 }
 
 function canShowCatalog() {
-  return /\b(solar|panels|photovoltaic)\b/i.test(brief.scope) && /\b(zapopan|guadalajara)\b/i.test(brief.location);
+  return /\b(?:solar(?:es)?|fotovoltaic[oa]s?|photovoltaic)\b/i.test(brief.scope) && /\b(?:zapopan|guadalajara)\b/i.test(brief.location);
 }
 
 function showResults(view: ResultView) {
   const heading = document.createElement('h4');
-  heading.textContent = view === 'providers' ? 'Fictional demo providers' : 'Sample quote comparison';
+  heading.textContent = view === 'providers' ? 'Proveedores ficticios' : 'Comparación de cotizaciones de ejemplo';
   const list = document.createElement('ul');
   for (const provider of providers) {
     const item = document.createElement('li');
     const name = document.createElement('strong');
     const detail = document.createElement('span');
     name.textContent = view === 'providers' ? provider.name : `${provider.name} · ${provider.price}`;
-    detail.textContent = view === 'providers' ? 'Home solar · Guadalajara metro' : provider.scope;
+    detail.textContent = view === 'providers' ? 'Energía solar residencial · Zona metropolitana de Guadalajara' : provider.scope;
     item.append(name, detail);
     list.append(item);
   }
   const note = document.createElement('p');
   note.textContent = view === 'providers'
-    ? 'These examples were not contacted.'
-    : 'Solar Loma is cheapest, but utility paperwork is not included.';
-  const next = button(view === 'providers' ? 'Compare sample quotes' : 'Back to sample providers', 'preview-button', () => {
+    ? 'La demo no contacta a estos proveedores.'
+    : 'Solar Loma ofrece el precio más bajo, pero no incluye el trámite con CFE.';
+  const next = button(view === 'providers' ? 'Comparar cotizaciones de ejemplo' : 'Volver a los proveedores', 'preview-button', () => {
     showResults(view === 'providers' ? 'quotes' : 'providers');
     results.querySelector('button')?.focus();
   });
@@ -133,22 +134,22 @@ function showPrompt() {
   if (!current) {
     const hasCatalog = canShowCatalog();
     bubble(hasCatalog
-      ? 'Your draft is ready. This preview can show sample provider matches and quotes without contacting anyone.'
-      : 'Your draft is ready. This preview only has sample providers for home solar in Guadalajara and Zapopan. Restart the demo to try that example.');
+      ? 'Tu borrador está listo. Puedes ver proveedores y cotizaciones de ejemplo sin contactar a nadie.'
+      : 'Tu borrador está listo. La demo solo tiene proveedores de ejemplo para instalaciones solares en Guadalajara y Zapopan. Reiníciala para probar ese caso.');
     suggestions.replaceChildren();
     if (hasCatalog) {
-      suggestions.append(button('Show sample providers', 'chip', () => {
+      suggestions.append(button('Ver proveedores de ejemplo', 'chip', () => {
         showResults('providers');
         results.querySelector('button')?.focus();
       }));
     }
     messageInput.value = '';
-    messageInput.placeholder = 'Brief complete. Restart to try again.';
+    messageInput.placeholder = 'Borrador listo. Reinicia para probar de nuevo.';
     composer.querySelectorAll('input, button').forEach((control) => { control.setAttribute('disabled', ''); });
     return;
   }
   bubble(current.question);
-  messageInput.placeholder = currentField === 0 ? 'Describe your project…' : `Enter ${current.label.toLowerCase()}…`;
+  messageInput.placeholder = currentField === 0 ? 'Describe tu proyecto…' : 'Escribe tu respuesta…';
   suggestions.replaceChildren(...current.suggestions.map((suggestion) => button(suggestion, 'chip', () => {
     submitAnswer(currentField === 0 ? example : suggestion);
     if (currentField < fields.length) messageInput.focus();
@@ -157,10 +158,17 @@ function showPrompt() {
   })));
 }
 
+function setMessageError(visible: boolean) {
+  messageError.hidden = !visible;
+  if (visible) messageInput.setAttribute('aria-invalid', 'true');
+  else messageInput.removeAttribute('aria-invalid');
+}
+
 function submitAnswer(input: string) {
   const current = fields[currentField];
   const answer = input.trim();
   if (!current || !answer) return;
+  setMessageError(false);
   const photo = takePhoto();
   if (photo) chatPhotos.add(photo);
   brief[current.key] = answer;
@@ -181,6 +189,7 @@ function restart() {
   chatLog.replaceChildren();
   results.replaceChildren();
   messageInput.value = '';
+  setMessageError(false);
   composer.querySelectorAll('input, button').forEach((control) => { control.removeAttribute('disabled'); });
   updateBrief();
   showPrompt();
@@ -193,7 +202,7 @@ photoInput.addEventListener('change', () => {
   if (oldPhoto) URL.revokeObjectURL(oldPhoto);
   if (!['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) || photo.size > 8 * 1024 * 1024 || photo.size === 0) {
     attachmentNotice.hidden = false;
-    attachmentNotice.textContent = 'Choose a JPG, PNG, or WebP photo up to 8 MB.';
+    attachmentNotice.textContent = 'Elige una foto JPG, PNG o WebP de hasta 8 MB.';
     return;
   }
   selectedPhoto = URL.createObjectURL(photo);
@@ -211,8 +220,8 @@ getElement('remove-photo').addEventListener('click', () => {
 composer.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!messageInput.value.trim()) {
-    messageInput.value = '';
-    messageInput.reportValidity();
+    setMessageError(true);
+    messageInput.focus();
     return;
   }
   submitAnswer(messageInput.value);
@@ -220,6 +229,8 @@ composer.addEventListener('submit', (event) => {
   else if (suggestions.firstElementChild instanceof HTMLElement) suggestions.firstElementChild.focus();
   else getElement('reset').focus();
 });
+
+messageInput.addEventListener('input', () => { setMessageError(false); });
 
 getElement('reset').addEventListener('click', () => {
   restart();

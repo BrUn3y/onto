@@ -2,7 +2,7 @@
 
 One request. Local providers. Comparable quotes.
 
-This milestone includes the responsive landing page, the Onto brand assets, and an interactive frontend preview. The preview takes a project description and an optional photo, walks through a sample brief, and shows fictional providers and quotes. It does not call Gemini, search live listings, upload photos, or contact businesses.
+This milestone includes the responsive landing page and interactive frontend preview in Mexican Spanish, plus the Onto brand assets. The preview takes a project description and an optional photo, walks through a sample brief, and shows fictional providers and quotes. It does not call Gemini, search live listings, upload photos, or contact businesses.
 
 ## Run locally
 

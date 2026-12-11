@@ -126,7 +126,8 @@ h1 em, h2 em { color: var(--green); font: italic 520 1.13em/.95 var(--serif); le
 .send-button { background: var(--green); color: #fff; border: 0; }
 .send-button:not(:disabled):hover { background: var(--dark-green); }
 .send-button:disabled, .photo-button:has(input:disabled) { opacity: .5; cursor: default; }
-.privacy-note, .attachment-notice { font-size: .7rem; line-height: 1.45; color: var(--subtle); margin: .55rem .15rem 0; }
+.privacy-note, .attachment-notice, .message-error { font-size: .7rem; line-height: 1.45; color: var(--subtle); margin: .55rem .15rem 0; }
+.message-error { color: #84483d; }
 .attachment-notice { margin-block: 0 .5rem; color: #84483d; }
 .attachment-preview { display: flex; align-items: center; gap: .55rem; padding: .38rem; margin-bottom: .45rem; background: #f1f2ea; border-radius: .55rem; color: var(--subtle); font-size: .75rem; }
 .attachment-preview img { object-fit: cover; border-radius: .3rem; }
