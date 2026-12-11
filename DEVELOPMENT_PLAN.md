@@ -1,0 +1,34 @@
+# Onto — Deskathon development plan
+
+Onto turns a conversation and photos into a project brief, finds local providers, and helps a customer collect and compare quotes. Build one convincing use case first: residential solar in Guadalajara and Zapopan. All product copy, agent responses, and project documentation are in English.
+
+## 1. Brand and one-page experience
+
+- Redraw the supplied ONTO wordmark and leaf mark. Keep SVG masters and transparent PNG exports.
+- Use the supplied UI references as direction: warm ivory, sage, warm sand, rounded cards, soft shadows, and a readable dark green primary action. Support desktop and mobile from the same site.
+- Build the hero, a short explanation, a prominent Demo section, and an FAQ. The main CTA takes visitors directly to the demo. Ship a clearly labeled local interaction preview until the backend is connected.
+
+## 2. Build the full workflow locally
+
+1. Start from an editable example or type a new project. Upload a photo, then use Gemini to clarify scope, area, timing, and budget. Let the customer confirm or edit the resulting brief. Report photo uncertainty rather than guessing.
+2. Search a fictional Onto catalog and, when configured, Google Places. Show the source, service area, and available business contacts. Keep external listings distinct from fictional demo providers.
+3. After user approval, let ADK create an in-app invitation for a registered provider. For external providers, offer call, website, or an editable WhatsApp message with a link to quote; the customer sends it and opening WhatsApp is not proof of delivery.
+4. From an invitation-specific link, allow a provider to accept, decline, or submit a quote. Keep the project and statuses after refresh. Read submitted offers and compare total cost, timing, warranty, and exclusions. Only the customer chooses an offer.
+
+Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini on Vertex AI for the backend. Give ADK concrete tools for saving briefs, finding providers, recording approved invitations, and comparing saved quotes. Gemini is the sole active provider; show OpenAI and Anthropic as “Coming soon.” Do not persist original photos for this release.
+
+## 3. Verify before publishing
+
+- Walk the happy path in two browser windows. Confirm that submitting a new quote changes the comparison.
+- Check narrow and wide layouts, keyboard use, invalid photos, no results, duplicate submissions, expired quote links, and upstream failure states. Never pass simulated data off as a live result.
+- Confirm demo providers cannot accidentally contact real businesses, public quote links do not expose private project data, and no key is included in the static build.
+
+## 4. Publish with rollback
+
+- After the local workflow passes, create a public `onto` GitHub repository, use small commits and pull requests, and publish the static frontend to GitHub Pages after CI passes.
+- Use the existing GCP project `brun3y-d3d2a`. The default is Cloud Run with a dedicated service account and Vertex AI application credentials; Firestore can be provisioned through GCP or Firebase for shared state. `ibm-bob` is available if a VM is needed, but do not change it for frontend work. Keep Places credentials on the server and limit public demo usage.
+- Tag the first verified release `v0.1.0`. To roll back, redeploy the last green frontend build and move API traffic back to the previous healthy Cloud Run revision. Keep database changes backward-compatible.
+
+## Deskathon submission
+
+Prepare the public repository, an English description, a runnable demo link, and an account-free video of at most two minutes. Show a quote arriving from a second provider window and why the cheapest offer leaves out a requirement. Prioritize a complete customer result and actual agent tool use; add the optional Deska community panel and an agent-callable comparison action after the core is stable.
