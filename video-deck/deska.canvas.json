@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "id": "onto-video",
+      "title": "Onto · Storyboard del video",
+      "flow": "row",
+      "sections": [
+        {
+          "title": "Presentación · 1:50",
+          "frames": [
+            { "title": "01 · Portada", "file": "01-portada.html", "width": 1280, "height": 720 },
+            { "title": "02 · El problema", "file": "02-problema.html", "width": 1280, "height": 720 },
+            { "title": "03 · La propuesta", "file": "03-propuesta.html", "width": 1280, "height": 720 },
+            { "title": "04 · La demo solar", "file": "04-demo.html", "width": 1280, "height": 720 },
+            { "title": "05 · Comparación de cotizaciones", "file": "05-cotizaciones.html", "width": 1280, "height": 720 },
+            { "title": "06 · Cierre", "file": "06-cierre.html", "width": 1280, "height": 720 }
+          ]
+        },
+        {
+          "title": "Reproductor y guion",
+          "frames": [
+            { "title": "Reproducción animada, voz en off y notas", "file": "index.html", "width": 1440, "height": 900 }
+          ]
+        }
+      ]
+    }
+  ]
+}
