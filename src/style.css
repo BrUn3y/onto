@@ -107,7 +107,7 @@ h1 em, h2 em { color: var(--green); font: italic 520 1.13em/.95 var(--serif); le
 
 .video-section { display: grid; grid-template-columns: minmax(0, .63fr) minmax(0, 1fr); align-items: center; gap: clamp(1.25rem, 5vw, 4rem); border-top: 1px solid #e4e5da; padding-block: clamp(2rem, 5vw, 4.5rem); }
 .video-copy p { max-width: 25rem; margin-block: .55rem .9rem; }
-.video-frame { position: relative; aspect-ratio: 16 / 9; min-height: 200px; border-radius: 1.15rem; background: var(--dark-green); box-shadow: 0 14px 32px -23px #1a30276b; }
+.video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 1.15rem; background: var(--dark-green); box-shadow: 0 14px 32px -23px #1a30276b; }
 .video-frame img, .video-frame iframe, .video-play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; }
 .video-frame img { object-fit: cover; }
 .video-play { display: grid; place-items: center; background: #18282026; color: #fff; }
