@@ -20,6 +20,10 @@ if [[ ${1:-} != "$revision" ]] || [[ -n $(git status --porcelain -- backend) ]];
   printf 'Pass the exact reviewed commit SHA from a clean backend checkout.\n' >&2
   exit 1
 fi
+if ! git cat-file -e "$revision:backend/agent_budget.py" 2>/dev/null; then
+  printf 'This revision does not include the hosted Gemini request limits.\n' >&2
+  exit 1
+fi
 for program in gcloud docker curl openssl python3; do command -v "$program" >/dev/null; done
 [[ -n $(gcloud auth list --filter=status:ACTIVE --format='value(account)') ]] || {
   printf 'Open or authorize Cloud Shell in the browser before deploying.\n' >&2
@@ -60,7 +64,7 @@ docker push "$image"
 # Start with Cloud Run IAM required; validate the app-level gate before allowing anonymous HTTP.
 gcloud run deploy "$service" --image "$image" --region "$region" --project "$project" \
   --service-account "$identity" --port=8000 --cpu=1 --memory=768Mi --timeout=45 \
-  --concurrency=4 --min=0 --max=1 --invoker-iam-check --no-allow-unauthenticated \
+  --concurrency=4 --min=0 --max=1 --max-instances=1 --invoker-iam-check --no-allow-unauthenticated \
   --set-env-vars="ONTO_HOSTED=1,ONTO_PUBLIC_DEMO=0,ONTO_PAGES_ORIGIN=${origin},ONTO_VERTEX_PROJECT=${project},ONTO_VERTEX_MODEL=${model},ONTO_VERTEX_LOCATION=${location},ONTO_DB_PATH=/var/lib/onto/gemini.sqlite3" \
   --set-secrets="ONTO_DEMO_KEY=${secret}:${secret_version##*/}"
 url=$(gcloud run services describe "$service" --region "$region" --project "$project" --format='value(status.url)')
@@ -96,7 +100,7 @@ verify_browser_access() {
       --header 'Access-Control-Request-Headers: content-type,x-onto-demo-key' "$url/api/agent/draft" | \
       grep -iF "access-control-allow-origin: $origin" >/dev/null
 }
-if ! verify_browser_access; then
+if ! verify_browser_access && ! (sleep 5 && verify_browser_access) && ! (sleep 10 && verify_browser_access); then
   gcloud run services update "$service" --region "$region" --project "$project" --invoker-iam-check
   printf '\nPublic HTTP smoke check failed; Cloud Run IAM was restored.\n' >&2
   exit 1
