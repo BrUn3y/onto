@@ -4,7 +4,8 @@ import './style.css';
 import { mountExampleDemo } from './demo-examples';
 import {
   ApiError, draftWithGemini, errorText, forgetDemoCode, geminiConfigured, hostedWorkflow, localWorkflow,
-  openHostedWorkflow, ProjectWorkflow, startProviderPage, storedDemoCode, workflowEnabled,
+  openHostedWorkflow, openPublicWorkflow, ProjectWorkflow, publicWorkflow, startProviderPage,
+  storedDemoCode, wasPublicDemoActive, workflowEnabled,
   type AgentTurn, type Brief,
 } from './workflow';
 
@@ -427,7 +428,9 @@ async function initWorkflow(gemini: boolean) {
   getElement('demo-mode').textContent = `${mode} · ${useGemini ? 'Gemini en Vertex AI' : 'Sin IA activa'}`;
   getElement('demo-privacy').textContent = useGemini
     ? 'Usa solo datos de ejemplo: el resumen se guarda en el servidor y el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.'
-    : 'Usa datos de ejemplo. El resumen se guarda en el servidor; tus fotos se quedan en este dispositivo.';
+    : publicWorkflow
+      ? 'Usa solo datos de ejemplo. Los proyectos y enlaces de esta demo vencen en 24 horas. Las fotos se quedan en este dispositivo.'
+      : 'Usa datos de ejemplo. El resumen se guarda en el servidor; tus fotos se quedan en este dispositivo.';
   if (useGemini) {
     getElement('gemini-provider').setAttribute('data-configured', '');
     getElement('gemini-status').textContent = 'Configurado';
@@ -448,8 +451,13 @@ function initHostedAccess() {
   const panel = getElement<HTMLDetailsElement>('hosted-access');
   const form = getElement<HTMLFormElement>('hosted-access-form');
   const input = getElement<HTMLInputElement>('demo-code');
-  const activate = form.querySelector<HTMLButtonElement>('button')!;
+  const publicControls = getElement('public-access-controls');
+  const publicButton = getElement<HTMLButtonElement>('public-access-button');
+  const activate = publicWorkflow ? publicButton : form.querySelector<HTMLButtonElement>('button')!;
   const status = getElement('hosted-access-status');
+  form.hidden = publicWorkflow;
+  publicControls.hidden = !publicWorkflow;
+  panel.open = publicWorkflow;
   panel.hidden = false;
 
   async function connect(code: string, userSubmitted = false) {
@@ -458,10 +466,12 @@ function initHostedAccess() {
     status.textContent = 'Conectando con el servidor…';
     let gemini: boolean;
     try {
-      gemini = await openHostedWorkflow(code);
+      gemini = await (publicWorkflow ? openPublicWorkflow() : openHostedWorkflow(code));
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) forgetDemoCode();
-      status.textContent = errorText(error);
+      if (!publicWorkflow && error instanceof ApiError && error.status === 401) forgetDemoCode();
+      status.textContent = publicWorkflow
+        ? 'No pudimos activar la demo sin código. Puedes reintentar o seguir usando la vista previa.'
+        : errorText(error);
       panel.open = true;
       activate.disabled = false;
       return;
@@ -472,12 +482,17 @@ function initHostedAccess() {
     if (userSubmitted && !workflow.hasLoadedProject) messageInput.focus();
   }
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    void connect(input.value, true);
-  });
-  const stored = storedDemoCode();
-  if (stored) void connect(stored);
+  if (publicWorkflow) {
+    publicButton.addEventListener('click', () => void connect('', true));
+    if (wasPublicDemoActive()) void connect('');
+  } else {
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      void connect(input.value, true);
+    });
+    const stored = storedDemoCode();
+    if (stored) void connect(stored);
+  }
 }
 
 function modeLink(id: string, mode?: string) {

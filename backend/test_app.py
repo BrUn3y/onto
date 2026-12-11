@@ -2,6 +2,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -168,6 +169,75 @@ class HostedWorkflowTest(unittest.TestCase):
                             (self.origin + "/onto/", self.demo_key), ("http://example.org", self.demo_key)):
             with self.subTest(origin=origin), self.assertRaises(ValueError):
                 create_app(Path("unused.sqlite3"), pages_origin=origin, demo_key=key)
+
+
+class PublicWorkflowTest(unittest.TestCase):
+    origin = "https://brun3y.github.io"
+
+    def setUp(self):
+        folder = self.enterContext(TemporaryDirectory())
+        self.private_db = Path(folder) / "demo.sqlite3"
+        self.public_db = Path(folder) / "demo-public.sqlite3"
+        self.client = self.enterContext(TestClient(create_app(
+            self.private_db, pages_origin=self.origin, public_demo=True,
+        ), headers={"Origin": self.origin}))
+
+    def project(self):
+        response = self.client.post("/api/projects", json=BRIEF)
+        self.assertEqual(response.status_code, 201)
+        return bearer(response.json()["projectKey"])
+
+    def invite(self, owner):
+        response = self.client.post(f"{PROJECT}/invitations/solar-loma", headers=owner)
+        self.assertEqual(response.status_code, 200)
+        return bearer(response.json()["providers"][0]["inviteToken"])
+
+    def test_code_free_workflow_preserves_owner_and_provider_permissions(self):
+        self.assertTrue(self.public_db.is_file())
+        self.assertFalse(self.private_db.exists())
+        self.assertEqual(self.client.get("/healthz").json(), {"status": "ok"})
+        self.assertEqual(self.client.get("/api/capabilities").json(), {"gemini": False, "publicDemo": True})
+        self.assertEqual(self.client.post("/api/agent/projects", json={"approved": True, "brief": BRIEF}).status_code, 503)
+        self.assertEqual(self.client.get("/api/capabilities", headers={"Origin": "https://elsewhere.example"}).status_code, 403)
+        self.assertEqual(self.client.get(PROJECT).status_code, 401)
+        owner = self.project()
+        provider = self.invite(owner)
+        self.assertEqual(self.client.get(PROJECT, headers=provider).status_code, 404)
+        self.assertEqual(self.client.get(INVITATION, headers=provider).json(), {"providerName": "Solar Loma", "status": "pending"})
+        self.assertEqual(self.client.post(f"{INVITATION}/accept", headers=provider).status_code, 200)
+        self.assertEqual(self.client.post(f"{INVITATION}/quote", headers=provider, json=QUOTE).status_code, 200)
+        self.assertEqual(self.client.get(PROJECT, headers=owner).json()["providers"][0]["quote"], QUOTE)
+
+    def test_expiry_and_cleanup(self):
+        with patch("app.time") as clock:
+            clock.time.return_value = 1_800_000_000
+            owner = self.project()
+            clock.time.return_value += 23 * 3600
+            provider = self.invite(owner)
+            self.assertEqual(self.client.get(INVITATION, headers=provider).status_code, 200)
+            clock.time.return_value += 3600
+            self.assertEqual(self.client.get(PROJECT, headers=owner).status_code, 404)
+            self.assertEqual(self.client.get(INVITATION, headers=provider).status_code, 410)
+            self.project()
+            with sqlite3.connect(self.public_db) as db:
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM projects").fetchone()[0], 1)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM invitations").fetchone()[0], 0)
+
+    def test_caps_new_projects_without_affecting_existing_projects(self):
+        with patch("app.PUBLIC_PROJECTS_PER_MINUTE", 1):
+            owner = self.project()
+            response = self.client.post("/api/projects", json=BRIEF)
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers["retry-after"], "60")
+            self.assertEqual(self.client.get(PROJECT, headers=owner).status_code, 200)
+        with patch("app.PUBLIC_PROJECT_LIMIT", 1):
+            self.assertEqual(self.client.post("/api/projects", json=BRIEF).status_code, 429)
+
+    def test_public_mode_rejects_agent_and_missing_origin(self):
+        with self.assertRaises(ValueError):
+            create_app(self.private_db, public_demo=True)
+        with self.assertRaises(ValueError):
+            create_app(self.private_db, agent=object(), public_demo=True, pages_origin=self.origin)
 
 
 if __name__ == "__main__":

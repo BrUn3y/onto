@@ -33,6 +33,7 @@ jobs:
       - run: npm run build
         env:
           VITE_ONTO_API_ORIGIN: ${{ vars.VITE_ONTO_API_ORIGIN }}
+          VITE_ONTO_PUBLIC_DEMO: ${{ vars.VITE_ONTO_PUBLIC_DEMO }}
 
       - uses: actions/configure-pages@v5
 
