@@ -1,0 +1,31 @@
+[
+  {
+    "id": "hook",
+    "cue": [
+      { "seconds": 3.0, "text": "¿Vas a poner paneles solares?" },
+      { "seconds": 3.9, "text": "No tienes que andar pidiendo cotizaciones por todos lados." }
+    ]
+  },
+  {
+    "id": "agent",
+    "cue": [
+      { "seconds": 3.0, "text": "Tú le dices a Onto qué necesitas." },
+      { "seconds": 4.4, "text": "Su agente busca proveedores de tu zona y revisa su información." },
+      { "seconds": 4.5, "text": "Pide cotizaciones por ti y te las pone lado a lado." }
+    ]
+  },
+  {
+    "id": "compare",
+    "cue": [
+      { "seconds": 4.8, "text": "Mira: la oferta más barata deja fuera el trámite con la CFE." },
+      { "seconds": 4.8, "text": "Onto te muestra la diferencia. Tú eliges qué te conviene." }
+    ]
+  },
+  {
+    "id": "close",
+    "cue": [
+      { "seconds": 4.6, "text": "Tú lo pides. Tú eliges. Onto hace el resto." },
+      { "seconds": 4.7, "text": "Prueba la demo con cotizaciones de ejemplo." }
+    ]
+  }
+]

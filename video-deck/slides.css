@@ -120,14 +120,23 @@ img { max-width: 100%; }
 .compare-note { display: flex; align-items: center; gap: .62cqw; margin-top: 1.05cqw; padding: .83cqw 1.08cqw; border: 1px solid #dfe7db; border-radius: .84cqw; background: #eaf0e5; color: var(--green); font-size: 1.22cqw; line-height: 1.28; }
 .compare-note .label { flex: none; font-size: .83cqw; margin-left: auto; }
 
-/* Cierre con el encabezado centrado de la sección Demo. */
-.close-copy { position: absolute; top: 12cqw; left: 10cqw; right: 10cqw; text-align: center; }
+/* Cierre: invitación a la demo pública y un QR visible durante toda la lámina. */
+.close-copy { position: absolute; top: 11cqw; left: 5cqw; width: 53cqw; }
 .closing h1 { font-size: 6.55cqw; margin: 1.36cqw 0 1.05cqw; }
-.close-copy .copy { max-width: 47cqw; margin-inline: auto; }
-.milestones { position: absolute; top: 34.5cqw; left: 16cqw; right: 16cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 1.14cqw; }
+.closing h1 em { display: block; }
+.close-copy .copy { max-width: 47cqw; }
+.milestones { position: absolute; top: 36.75cqw; left: 5cqw; width: 53cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 1.14cqw; }
 .milestones section { padding: 1.15cqw 1.45cqw; background: var(--card); border: 1px solid #dbe1d6; border-radius: 1.25cqw; box-shadow: 0 .55cqw 1.3cqw -.88cqw #3454407a; }
 .milestones h2 { display: flex; gap: .57cqw; align-items: center; margin-bottom: .62cqw; }
 .milestones p { font-size: 1.4cqw; line-height: 1.44; }
+.try-card { position: absolute; inset: 10.2cqw 5cqw 8.5cqw auto; width: 31cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .64cqw; border: 1px solid #dbe1d6; border-radius: 1.7cqw; background: var(--card); color: var(--green); text-align: center; text-decoration: none; box-shadow: 0 1.15cqw 3.06cqw -1.5cqw #3454407a; }
+.try-title { display: inline-flex; align-items: center; gap: .6cqw; font-size: 3.25cqw; font-weight: 680; letter-spacing: -.06em; line-height: 1.05; }
+.try-title .line-icon { width: .62em; height: .62em; }
+.try-qr { width: 20.25cqw; height: auto; margin-block: .65cqw .35cqw; }
+.try-invite { color: var(--ink); font-size: 1.45cqw; font-weight: 600; }
+.try-url { font-size: 1.17cqw; color: var(--subtle); }
+.try-card:hover .try-url { text-decoration: underline; text-underline-offset: .25em; }
+.try-card:focus-visible { outline: .22cqw solid var(--green); outline-offset: .3cqw; }
 
 @media print {
   @page { size: 13.333in 7.5in; margin: 0; }

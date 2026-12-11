@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.250 --> 00:00:03.343
+Onto. De una solicitud a dos cotizaciones.
+
+00:00:03.850 --> 00:00:10.721
+En esta demo usamos Gemini en Vertex AI. Pedimos paneles solares en Zapopan, con trámite ante CFE.
+
+00:00:10.901 --> 00:00:14.662
+Gemini pide los datos faltantes y prepara un borrador editable.
+
+00:00:20.050 --> 00:00:24.550
+Revisamos el resumen y bajamos el presupuesto a ochenta y dos mil pesos.
+
+00:00:24.730 --> 00:00:31.124
+Solo al confirmar, ADK guarda los datos aprobados. Al recargar, se conserva nuestro cambio.
+
+00:00:33.200 --> 00:00:40.814
+Autorizamos una invitación para Solar Loma. En su pestaña, acepta y envía una oferta de setenta y dos mil pesos.
+
+00:00:40.994 --> 00:00:43.267
+No incluye el trámite con CFE.
+
+00:00:47.050 --> 00:00:54.501
+Voltio Verde recibe otra invitación. Acepta y cotiza setenta y nueve mil pesos, esta vez con el trámite incluido.
+
+00:00:58.500 --> 00:01:03.583
+Las dos cotizaciones aparecen sin actualizar a mano, y se conservan al recargar.
+
+00:01:03.763 --> 00:01:09.727
+Solar Loma cuesta siete mil pesos menos, pero no cubre el mismo alcance. Tú decides.

@@ -18,7 +18,7 @@
           ]
         },
         {
-          "title": "Reproductor y guion",
+          "title": "Reproductor con narración y clips opcionales",
           "frames": [
             { "title": "Reproducción animada, voz en off y notas", "file": "index.html", "width": 1440, "height": 900 }
           ]

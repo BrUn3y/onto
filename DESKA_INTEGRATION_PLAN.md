@@ -1,8 +1,6 @@
 # Onto — Deska integration plan
 
-**Status:** Proposed; no panel implemented or submitted.
-
-**Branch:** `feat/deska-integration`, based on `origin/main` at `0958566` (local quotes and opt-in ADK brief already merged).
+**Status:** Offline panel implemented in [`deska-panel/`](deska-panel/). Marketplace review status is unconfirmed. The optional agent action in §5 is not implemented.
 
 ## 1. Goal and scope
 
@@ -75,7 +73,7 @@ Persist a versioned JSON preference such as `{ "schemaVersion": 1, "requiresCfe"
 | Website and backend regression | Run `npm ci && npm run build` and `uv run --project backend --locked --extra agent python -m unittest discover -s backend -v`. Repeat the two-tab local flow in §2 before promoting the demo. This does not require a live Vertex AI call. |
 | Release check | Private data scan of package and screenshots. Capture 1–5 PNG, JPEG or WebP files in `screenshots/`, each ≤2 MB and 320–4096 px per side. Test the exact submitted folder in Deska, not only a browser or the SDK preview tool. |
 
-**v0.1.0 status:** Implemented. Unit tests, the official Deska browser preview checks, the web build, and the 11 backend tests passed. The preview also passed keyboard, reload/reset, malformed and full storage, theme switching, and narrow-width checks, with requests limited to the local preview host and package. Desktop folder QA and Marketplace submission are still pending; see [the README](README.md#deska-community-panel).
+**v0.1.0 status:** Implemented. Unit tests, the official Deska browser preview checks, the web build, and the 11 backend tests passed. The preview also passed keyboard, reload/reset, malformed and full storage, theme switching, and narrow-width checks, with requests limited to the local preview host and package. See [the README](README.md#deska-community-panel) for local installation and Marketplace submission instructions.
 
 Versioning: keep the same panel ID for compatible updates, and bump the version above every submission, including rejected ones. For a broken published release, fix forward with a new version; if necessary, hide the listing while it is addressed. Hiding does not remove installed copies. Keep the browser-based demo usable independently as the fallback.
 

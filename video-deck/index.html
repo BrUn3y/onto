@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Storyboard animado de Onto: seis escenas con reproducción automática, voz en off sugerida y notas de grabación."><title>Onto · Storyboard del video</title><link rel="stylesheet" href="viewer.css"><script src="viewer.js" defer></script></head>
+<html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Storyboard animado de Onto: seis escenas con narración en español de México y notas de grabación."><title>Onto · Storyboard del video</title><link rel="stylesheet" href="viewer.css?v=4"><script src="viewer.js?v=11" defer></script></head>
 <body>
   <header class="topbar">
     <div class="identity"><img src="assets/onto-logo.svg" alt="Onto"><span class="hairline" aria-hidden="true"></span><div class="identity-copy"><h1>Storyboard del video</h1><p>Presentación de producto</p></div></div>
@@ -17,24 +17,66 @@
           </div>
         </div>
         <div class="transport" aria-label="Reproducción de láminas">
-          <button id="playback" class="button playback" type="button" title="Reproducir o pausar (K)"><svg viewBox="0 0 24 24" aria-hidden="true" id="play-icon"><path d="m9 5 11 7-11 7z"/></svg><span id="play-label">Reproducir</span></button>
+          <button id="playback" class="button playback" type="button" title="Reproducir o pausar (K)"><svg viewBox="0 0 24 24" aria-hidden="true" id="play-icon"><path d="m9 5 11 7-11 7z"/></svg><span id="play-label">Reproducir con voz</span></button>
+          <button id="voice-toggle" class="button voice-toggle" type="button" title="Narración (M)" aria-label="Narración" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="voice-waves" d="M16 9a4 4 0 0 1 0 6m2.5-8a7 7 0 0 1 0 10"/><path id="voice-cross" d="m16 10 5 5m0-5-5 5" hidden/></svg></button>
           <button id="restart" class="button transport-restart" type="button" title="Volver al inicio" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.5 6.6M4 5v6h6"/></svg></button>
           <progress id="progress" value="0" max="110" aria-label="Progreso de la presentación"></progress>
           <span id="play-time" class="play-time" aria-hidden="true">0:00 / 1:50</span>
         </div>
+        <p id="voice-status" class="voice-status" role="status" hidden></p>
+        <audio id="narration" data-src="assets/onto-narracion-es-mx.mp3?v=3" preload="auto"></audio>
         <div class="preview-footer"><a id="open" href="01-portada.html" target="_blank" rel="noopener">Abrir lámina sola <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a><span class="keys"><kbd>←</kbd> <kbd>→</kbd> para navegar</span><div class="arrows"><button class="button" id="prev" type="button" aria-label="Lámina anterior" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button><button class="button" id="next" type="button" aria-label="Lámina siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button></div></div>
       </section>
       <aside class="notes" aria-label="Notas de grabación">
-        <div class="cue"><span class="eyebrow">Guion sugerido</span><span class="time" id="time">0:00 – 0:12</span></div>
+        <div class="cue"><span class="eyebrow">Guion narrado</span><span class="time" id="time">0:00 – 0:12</span></div>
         <div class="notes-body">
           <h2 id="notes-title" aria-live="polite">Portada</h2>
           <section><h3>Voz en off</h3><p id="voice"></p></section>
           <section><h3>En pantalla</h3><p id="shot"></p></section>
         </div>
-        <p class="credit">La reproducción no incluye audio. Foto ilustrativa: Watt A Lot / Unsplash.</p>
+        <div id="demo-entries" class="demo-entries" role="group" aria-labelledby="demo-entries-title" hidden>
+          <h3 id="demo-entries-title" class="eyebrow">Clips opcionales</h3>
+          <button id="show-demo" class="demo-entry" type="button" aria-haspopup="dialog" aria-controls="demo-dialog">
+            <span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></svg></span>
+            <span class="demo-entry-copy"><strong>Ver demo grabada</strong><small>Gemini en Vertex AI · 1:11</small></span>
+          </button>
+          <button id="show-photo-demo" class="demo-entry" type="button" aria-haspopup="dialog" aria-controls="photo-demo-dialog">
+            <span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></svg></span>
+            <span class="demo-entry-copy"><strong>Ver prueba con imagen</strong><small>Flujo local sin IA · 0:53</small></span>
+          </button>
+        </div>
+        <p class="credit">Narración en español de México. Foto ilustrativa: Watt A Lot / Unsplash.</p>
       </aside>
     </div>
     <nav aria-label="Secuencia de láminas"><ol id="sequence" class="sequence"></ol></nav>
     <noscript><p>Abre la lámina en su propia pestaña. Para navegar por el storyboard, activa JavaScript.</p></noscript>
   </main>
+  <dialog id="demo-dialog" class="demo-dialog" aria-labelledby="demo-title" aria-describedby="demo-context">
+    <header class="demo-header">
+      <div><span class="eyebrow">Clip opcional · 1:11</span><h2 id="demo-title">Onto en acción</h2></div>
+      <form method="dialog"><button class="button" type="submit" autofocus>Cerrar video</button></form>
+    </header>
+    <video id="demo-video" controls playsinline preload="none" aria-label="Demo grabada de Onto">
+      <source src="assets/onto-e2e.mp4" type="video/mp4">
+      <track kind="captions" src="assets/onto-e2e.es.vtt" srclang="es-MX" label="Español (México)" default>
+    </video>
+    <footer class="demo-footer">
+      <p id="demo-context">Esta grabación muestra una ejecución real de Gemini en Vertex AI y el guardado con ADK tras confirmar. Los proveedores y las cotizaciones son ficticios.</p>
+      <a href="assets/onto-e2e.mp4" target="_blank" rel="noopener">Abrir MP4</a>
+    </footer>
+  </dialog>
+  <dialog id="photo-demo-dialog" class="demo-dialog" aria-labelledby="photo-demo-title" aria-describedby="photo-demo-context">
+    <header class="demo-header">
+      <div><span class="eyebrow">Flujo local sin IA · 0:53</span><h2 id="photo-demo-title">Del adjunto a dos cotizaciones</h2></div>
+      <form method="dialog"><button class="button" type="submit" autofocus>Cerrar video</button></form>
+    </header>
+    <video id="photo-demo-video" controls playsinline preload="none" aria-label="Prueba grabada de Onto con una imagen de ejemplo">
+      <source src="assets/onto-e2e-foto.mp4" type="video/mp4">
+      <track kind="captions" src="assets/onto-e2e-foto.es.vtt" srclang="es-MX" label="Español (México)" default>
+    </video>
+    <footer class="demo-footer">
+      <p id="photo-demo-context">La imagen se ve solo en el chat: no se envía al servidor ni se comparte con los proveedores. Al recargar, el resumen y las dos cotizaciones ficticias siguen ahí; la imagen desaparece.</p>
+      <a href="assets/onto-e2e-foto.mp4" target="_blank" rel="noopener">Abrir MP4</a>
+    </footer>
+  </dialog>
 </body></html>
