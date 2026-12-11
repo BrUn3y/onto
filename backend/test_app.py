@@ -2,6 +2,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -109,6 +110,134 @@ class LocalWorkflowTest(unittest.TestCase):
         self.assertEqual(result.status_code, 422)
         result = self.client.post(f"{PROJECT}/invitations/real-business", headers=self.project())
         self.assertEqual(result.status_code, 404)
+
+
+class HostedWorkflowTest(unittest.TestCase):
+    origin = "https://brun3y.github.io"
+    demo_key = "test_only_" + "x" * 43
+
+    def setUp(self):
+        folder = self.enterContext(TemporaryDirectory())
+        self.client = self.enterContext(TestClient(create_app(
+            Path(folder) / "hosted.sqlite3", pages_origin=self.origin, demo_key=self.demo_key,
+        )))
+
+    def test_health_public_but_docs_and_project_creation_not_public(self):
+        self.assertEqual(self.client.get("/healthz").json(), {"status": "ok"})
+        self.assertEqual(self.client.get("/docs").status_code, 404)
+        self.assertEqual(self.client.get("/openapi.json").status_code, 404)
+        self.assertEqual(self.client.get("/api/capabilities").status_code, 401)
+        self.assertEqual(self.client.post("/api/projects", json=BRIEF).status_code, 401)
+        self.assertEqual(self.client.post("/api/agent/draft", json={"turns": [
+            {"role": "user", "text": "Paneles solares en Zapopan"},
+        ]}).status_code, 401)
+        self.assertEqual(self.client.post("/api/agent/projects", json={"approved": True, "brief": BRIEF}).status_code, 401)
+
+    def test_cors_allows_only_the_pages_origin_and_required_headers(self):
+        headers = {
+            "Origin": self.origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "authorization, content-type, x-onto-demo-key",
+        }
+        preflight = self.client.options("/api/projects", headers=headers)
+        self.assertEqual(preflight.status_code, 200)
+        self.assertEqual(preflight.headers["access-control-allow-origin"], self.origin)
+        self.assertNotIn("access-control-allow-credentials", preflight.headers)
+        blocked = self.client.options("/api/projects", headers={**headers, "Origin": "https://elsewhere.example"})
+        self.assertEqual(blocked.status_code, 400)
+        self.assertNotIn("access-control-allow-origin", blocked.headers)
+        wrong_code = self.client.get("/api/capabilities", headers={"Origin": self.origin, "X-Onto-Demo-Key": "wrong"})
+        self.assertEqual(wrong_code.status_code, 401)
+        self.assertEqual(wrong_code.headers["access-control-allow-origin"], self.origin)
+
+    def test_owner_and_provider_can_use_existing_tokens_without_the_demo_code(self):
+        headers = {"Origin": self.origin, "X-Onto-Demo-Key": self.demo_key}
+        self.assertEqual(self.client.get("/api/capabilities", headers=headers).json(), {"gemini": False})
+        saved = self.client.post("/api/projects", json=BRIEF, headers=headers)
+        self.assertEqual(saved.status_code, 201)
+        owner = bearer(saved.json()["projectKey"])
+        invite = self.client.post(f"{PROJECT}/invitations/solar-loma", headers=owner)
+        self.assertEqual(invite.status_code, 200)
+        provider = bearer(invite.json()["providers"][0]["inviteToken"])
+        self.assertEqual(self.client.get(INVITATION, headers=provider).json(), {"providerName": "Solar Loma", "status": "pending"})
+        self.assertEqual(self.client.post(f"{INVITATION}/accept", headers=provider).status_code, 200)
+        self.assertEqual(self.client.post(f"{INVITATION}/quote", json=QUOTE, headers=provider).status_code, 200)
+        self.assertEqual(self.client.get(PROJECT, headers=owner).json()["providers"][0]["quote"], QUOTE)
+
+    def test_rejects_incomplete_or_invalid_hosted_configuration(self):
+        for origin, key in (("", self.demo_key), (self.origin, ""), (self.origin, "short"),
+                            (self.origin + "/onto/", self.demo_key), ("http://example.org", self.demo_key)):
+            with self.subTest(origin=origin), self.assertRaises(ValueError):
+                create_app(Path("unused.sqlite3"), pages_origin=origin, demo_key=key)
+
+
+class PublicWorkflowTest(unittest.TestCase):
+    origin = "https://brun3y.github.io"
+
+    def setUp(self):
+        folder = self.enterContext(TemporaryDirectory())
+        self.private_db = Path(folder) / "demo.sqlite3"
+        self.public_db = Path(folder) / "demo-public.sqlite3"
+        self.client = self.enterContext(TestClient(create_app(
+            self.private_db, pages_origin=self.origin, public_demo=True,
+        ), headers={"Origin": self.origin}))
+
+    def project(self):
+        response = self.client.post("/api/projects", json=BRIEF)
+        self.assertEqual(response.status_code, 201)
+        return bearer(response.json()["projectKey"])
+
+    def invite(self, owner):
+        response = self.client.post(f"{PROJECT}/invitations/solar-loma", headers=owner)
+        self.assertEqual(response.status_code, 200)
+        return bearer(response.json()["providers"][0]["inviteToken"])
+
+    def test_code_free_workflow_preserves_owner_and_provider_permissions(self):
+        self.assertTrue(self.public_db.is_file())
+        self.assertFalse(self.private_db.exists())
+        self.assertEqual(self.client.get("/healthz").json(), {"status": "ok"})
+        self.assertEqual(self.client.get("/api/capabilities").json(), {"gemini": False, "publicDemo": True})
+        self.assertEqual(self.client.post("/api/agent/projects", json={"approved": True, "brief": BRIEF}).status_code, 503)
+        self.assertEqual(self.client.get("/api/capabilities", headers={"Origin": "https://elsewhere.example"}).status_code, 403)
+        self.assertEqual(self.client.get(PROJECT).status_code, 401)
+        owner = self.project()
+        provider = self.invite(owner)
+        self.assertEqual(self.client.get(PROJECT, headers=provider).status_code, 404)
+        self.assertEqual(self.client.get(INVITATION, headers=provider).json(), {"providerName": "Solar Loma", "status": "pending"})
+        self.assertEqual(self.client.post(f"{INVITATION}/accept", headers=provider).status_code, 200)
+        self.assertEqual(self.client.post(f"{INVITATION}/quote", headers=provider, json=QUOTE).status_code, 200)
+        self.assertEqual(self.client.get(PROJECT, headers=owner).json()["providers"][0]["quote"], QUOTE)
+
+    def test_expiry_and_cleanup(self):
+        with patch("app.time") as clock:
+            clock.time.return_value = 1_800_000_000
+            owner = self.project()
+            clock.time.return_value += 23 * 3600
+            provider = self.invite(owner)
+            self.assertEqual(self.client.get(INVITATION, headers=provider).status_code, 200)
+            clock.time.return_value += 3600
+            self.assertEqual(self.client.get(PROJECT, headers=owner).status_code, 404)
+            self.assertEqual(self.client.get(INVITATION, headers=provider).status_code, 410)
+            self.project()
+            with sqlite3.connect(self.public_db) as db:
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM projects").fetchone()[0], 1)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM invitations").fetchone()[0], 0)
+
+    def test_caps_new_projects_without_affecting_existing_projects(self):
+        with patch("app.PUBLIC_PROJECTS_PER_MINUTE", 1):
+            owner = self.project()
+            response = self.client.post("/api/projects", json=BRIEF)
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.headers["retry-after"], "60")
+            self.assertEqual(self.client.get(PROJECT, headers=owner).status_code, 200)
+        with patch("app.PUBLIC_PROJECT_LIMIT", 1):
+            self.assertEqual(self.client.post("/api/projects", json=BRIEF).status_code, 429)
+
+    def test_public_mode_rejects_agent_and_missing_origin(self):
+        with self.assertRaises(ValueError):
+            create_app(self.private_db, public_demo=True)
+        with self.assertRaises(ValueError):
+            create_app(self.private_db, agent=object(), public_demo=True, pages_origin=self.origin)
 
 
 if __name__ == "__main__":

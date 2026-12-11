@@ -1,0 +1,49 @@
+{
+  "id": "pintura-interior-departamento",
+  "title": "Pintura · Muros interiores de un departamento",
+  "category": "pintura",
+  "input": {
+    "initialMessage": "Quiero pintar aproximadamente 55 m² de muros interiores de un departamento en Zapopan, sin pintar el techo. Necesito protección de pisos y muebles, dos manos de pintura y resanar agujeros pequeños de clavos.",
+    "followUpTopics": ["timing", "budget"],
+    "followUpMessage": "Quiero que quede terminado en un máximo de diez días, con presupuesto de hasta $12,000 MXN. No hay humedad visible."
+  },
+  "draft": {
+    "scope": "Pintar 55 m² de muros interiores, sin techo. Proteger pisos y muebles, aplicar dos manos e incluir resane de agujeros pequeños de clavos. No se reporta humedad visible.",
+    "location": "Zapopan, Jalisco",
+    "timing": "Terminar en un máximo de 10 días.",
+    "budget": "Hasta $12,000 MXN"
+  },
+  "approvalEdit": {
+    "field": "scope",
+    "value": "Pintar 60 m² de muros interiores, sin techo. Proteger pisos y muebles, aplicar dos manos e incluir resane de agujeros pequeños de clavos. No se reporta humedad visible."
+  },
+  "keyRequirement": "Incluir el resane de agujeros pequeños de clavos",
+  "offers": [
+    {
+      "providerId": "rodillo-norte-demo",
+      "providerName": "Rodillo Norte Demo",
+      "totalMxn": 8700,
+      "leadTime": { "amount": 7, "unit": "days", "milestone": "completion" },
+      "warranty": "30 días sobre la aplicación",
+      "coversKeyRequirement": false,
+      "inclusions": ["Pintura y mano de obra para 60 m² de muros", "Dos manos y protección de pisos y muebles"],
+      "exclusions": ["Resane de agujeros de clavos", "Techos y tratamiento de humedad"]
+    },
+    {
+      "providerId": "muro-mate-demo",
+      "providerName": "Muro Mate Demo",
+      "totalMxn": 10600,
+      "leadTime": { "amount": 8, "unit": "days", "milestone": "completion" },
+      "warranty": "90 días sobre la aplicación",
+      "coversKeyRequirement": true,
+      "inclusions": ["Pintura y mano de obra para 60 m² de muros", "Dos manos y protección de pisos y muebles", "Resane menor de agujeros de clavos"],
+      "exclusions": ["Techos y tratamiento de humedad", "Reparación estructural"]
+    }
+  ],
+  "expectedComparison": {
+    "priceOrder": ["rodillo-norte-demo", "muro-mate-demo"],
+    "priceDifferenceMxn": 1900,
+    "takeaway": "Ambas ofertas cotizan los 60 m² aprobados. Rodillo Norte cuesta $1,900 MXN menos y no incluye resane; Muro Mate sí lo incluye como parte de su precio."
+  },
+  "extraChecks": ["Conservar los 60 m² aprobados al recargar y al contextualizar las cotizaciones; los 55 m² pertenecen al borrador.", "No confundir resane menor con tratamiento de humedad o reparación estructural.", "Mantener el techo fuera del alcance; ambas ofertas incluyen materiales y mano de obra."]
+}
