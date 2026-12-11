@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f6f5ee">
     <meta name="referrer" content="no-referrer">
-    <meta name="description" content="Cuéntale a Onto qué necesitas. Encuentra proveedores cerca de ti, pide cotizaciones y compara qué incluye cada oferta.">
+    <meta name="description" content="Encuentra servicios en Onto: clases particulares, asesorías a domicilio, diseño web y trabajos para el hogar. Pide y compara cotizaciones.">
     <link rel="icon" type="image/svg+xml" href="/assets/onto-mark.svg">
     <title>Onto — Encuentra el equipo ideal para tu proyecto</title>
     <script type="module" src="/src/main.ts"></script>
@@ -31,6 +31,7 @@
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.2 2.8 7.3 7 10 4.2-2.7 7-5.8 7-10V6l-7-3Z"/><path d="m9 11 2 2 4-4"/></symbol>
       <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+      <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a24 24 0 0 0 18 0m-9 1v2"/></symbol>
       <symbol id="store-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.3c.03 3.03 2.66 4.04 2.69 4.05-.02.07-.42 1.44-1.38 2.85-.84 1.22-1.71 2.44-3.08 2.46-1.35.02-1.78-.8-3.32-.8s-2.02.78-3.3.83c-1.32.05-2.32-1.32-3.16-2.54-1.72-2.49-3.03-7.03-1.26-10.1.88-1.52 2.45-2.49 4.16-2.52 1.3-.03 2.53.88 3.32.88.79 0 2.28-1.08 3.85-.92.65.03 2.48.26 3.65 1.97-.09.06-2.2 1.29-2.17 3.84zm-2.52-7.46c.7-.85 1.17-2.03 1.04-3.2-1.01.04-2.24.68-2.97 1.53-.65.75-1.22 1.95-1.07 3.09 1.13.09 2.29-.57 3-1.42z"/></symbol>
       <symbol id="store-play" viewBox="0 0 24 24">
         <path fill="#32BBF5" d="M3.85 2.24c-.45.31-.7.85-.7 1.53v16.46c0 .68.25 1.22.7 1.53L13.7 12z"/>
@@ -38,29 +39,13 @@
         <path fill="#FFCD00" d="m20.9 11.15-4-2.29L13.7 12l3.2 3.14 4-2.29c.88-.5.88-1.2 0-1.7z"/>
         <path fill="#FF5252" d="m3.85 21.76 9.85-9.76 3.2 3.14-11.56 6.63c-.6.35-1.09.29-1.49-.01z"/>
       </symbol>
-      <!-- Provider marks from Lobe Icons; see llm-logo-notices.txt. -->
-      <defs>
-        <path id="gemini-shape" d="M20.616 10.835a14.147 14.147 0 0 1-4.45-3.001 14.111 14.111 0 0 1-3.678-6.452.503.503 0 0 0-.975 0 14.134 14.134 0 0 1-3.679 6.452 14.155 14.155 0 0 1-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 0 0 0 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 0 1 4.45 3.001 14.112 14.112 0 0 1 3.679 6.453.502.502 0 0 0 .975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 0 1 3.001-4.45 14.113 14.113 0 0 1 6.453-3.678.503.503 0 0 0 0-.975 13.245 13.245 0 0 1-2.003-.678z"/>
-        <linearGradient id="gemini-green" gradientUnits="userSpaceOnUse" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08b962"/><stop offset="1" stop-color="#08b962" stop-opacity="0"/></linearGradient>
-        <linearGradient id="gemini-red" gradientUnits="userSpaceOnUse" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#f94543"/><stop offset="1" stop-color="#f94543" stop-opacity="0"/></linearGradient>
-        <linearGradient id="gemini-yellow" gradientUnits="userSpaceOnUse" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#fabc12"/><stop offset=".46" stop-color="#fabc12" stop-opacity="0"/></linearGradient>
-      </defs>
-      <symbol id="llm-gemini" viewBox="0 0 24 24">
-        <use href="#gemini-shape" fill="#3186ff"/><use href="#gemini-shape" fill="url(#gemini-green)"/><use href="#gemini-shape" fill="url(#gemini-red)"/><use href="#gemini-shape" fill="url(#gemini-yellow)"/>
-      </symbol>
-      <symbol id="llm-openai" viewBox="0 0 24 24" fill-rule="evenodd">
-        <path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 0 0-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 0 1 .476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 0 1 4.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 0 1-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 0 0 5.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0 0 10.205 0a5.947 5.947 0 0 0-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 0 0 4.162 1.713z"/>
-      </symbol>
-      <symbol id="llm-anthropic" viewBox="0 0 24 24" fill-rule="evenodd">
-        <path d="M13.827 3.52h3.603L24 20h-3.603l-6.57-16.48zm-7.258 0h3.767L16.906 20h-3.674l-1.343-3.461H5.017l-1.344 3.46H0L6.57 3.522zm4.132 9.959L8.453 7.687 6.205 13.48H10.7z"/>
-      </symbol>
     </svg>
     <a class="skip-link" href="#main">Ir al contenido</a>
     <header class="site-header" id="top">
       <div class="shell header-inner">
         <a class="brand" href="#top" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="117" height="36"></a>
         <nav class="site-nav" aria-label="Navegación principal">
-          <a href="#how">Cómo funciona</a><a href="#demo">Demo</a><a href="#faq">Preguntas frecuentes</a>
+          <a href="#how">Cómo funciona</a><a href="#demo">Demo</a><a href="#proveedores">Para proveedores</a><a href="#faq">Preguntas frecuentes</a>
         </nav>
         <a class="button button-outline header-cta" href="#demo">Prueba la demo <svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
       </div>
@@ -71,22 +56,22 @@
         <div class="hero-copy">
           <span class="kicker hero-kicker"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> Para tus proyectos</span>
           <h1 id="hero-title">Tu proyecto.<br><em>El equipo ideal.</em></h1>
-          <p>Cuéntale a Onto qué necesitas. Encuentra proveedores cerca de ti, pide cotizaciones y compara qué incluye cada oferta.</p>
+          <p>Desde clases particulares de inglés y asesorías de tecnología a domicilio hasta diseño web o reparaciones en casa. Cuéntale a Onto qué necesitas y compara cotizaciones.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#demo">Prueba la demo <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <a class="text-link" href="#how">Cómo funciona <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
           </div>
           <span class="hero-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Prueba la demo sin crear una cuenta.</span>
-          <div class="app-stores" role="group" aria-label="Onto en tu celular">
+          <div class="app-stores" role="group" aria-labelledby="app-stores-title">
+            <div class="store-heading"><span class="kicker section-kicker" id="app-stores-title">Onto en tu celular</span><span class="soon-tag">Soon</span></div>
             <div class="store-actions">
-              <button class="store-badge" type="button" aria-haspopup="dialog" aria-describedby="store-caption" data-store-notice="Onto para iPhone aún no está disponible en la App Store.">
+              <button class="store-badge" type="button" aria-haspopup="dialog" data-soon="Onto para iPhone aún no está disponible en la App Store.">
                 <svg class="store-logo" aria-hidden="true"><use href="#store-apple"/></svg><span>App Store</span>
               </button>
-              <button class="store-badge" type="button" aria-haspopup="dialog" aria-describedby="store-caption" data-store-notice="Onto para Android aún no está disponible en Google Play.">
+              <button class="store-badge" type="button" aria-haspopup="dialog" data-soon="Onto para Android aún no está disponible en Google Play.">
                 <svg class="store-logo" aria-hidden="true"><use href="#store-play"/></svg><span>Google Play</span>
               </button>
             </div>
-            <p class="store-caption" id="store-caption"><strong>Próximamente:</strong> Onto para iPhone y Android.</p>
           </div>
         </div>
         <figure class="hero-visual" id="hero-example">
@@ -150,21 +135,13 @@
           </details>
           <div class="workspace">
             <div class="workspace-bar">
-              <div class="agent-identity"><span class="agent-avatar"><img src="/assets/onto-mark.svg" alt="" width="26" height="26"></span><div><strong>Asistente de Onto</strong><small id="demo-mode">Vista previa · Sin IA activa</small></div></div>
-              <ul class="llm-providers" role="list" aria-label="Proveedores de IA">
-                <li class="llm-provider" id="gemini-provider">
-                  <svg class="llm-logo" aria-hidden="true"><use href="#llm-gemini"/></svg>
-                  <strong>Gemini</strong><small id="gemini-status">Próximamente</small>
-                </li>
-                <li class="llm-provider">
-                  <svg class="llm-logo" aria-hidden="true"><use href="#llm-openai"/></svg>
-                  <strong>OpenAI</strong><small>Próximamente</small>
-                </li>
-                <li class="llm-provider">
-                  <svg class="llm-logo" aria-hidden="true"><use href="#llm-anthropic"/></svg>
-                  <strong>Anthropic</strong><small>Próximamente</small>
-                </li>
-              </ul>
+              <div class="agent-identity">
+                <span class="agent-avatar"><img src="/assets/onto-mark.svg" alt="" width="26" height="26"></span>
+                <div>
+                  <div class="agent-name"><strong>Agente de Onto</strong> <span lang="en" class="agent-credit">Powered by Gemini</span></div>
+                  <small id="demo-mode">Vista previa · Sin IA activa</small>
+                </div>
+              </div>
               <button class="icon-button workspace-reset" id="reset" type="button" aria-label="Reiniciar la demo" title="Reiniciar la demo"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg></button>
             </div>
             <div class="workspace-body">
@@ -191,6 +168,21 @@
                 <div class="preview-results" id="preview-results"></div>
                 <p class="project-tip" id="project-tip"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>Aquí aparecerán los detalles que compartas en la conversación.</span></p>
               </aside>
+      <section class="shell partner-section" id="proveedores" aria-labelledby="partner-title">
+        <div class="partner-banner">
+          <div class="partner-banner-icon" aria-hidden="true"><svg class="icon"><use href="#i-briefcase"/></svg></div>
+          <div class="section-heading">
+            <span class="kicker section-kicker">Para proveedores</span>
+            <h2 id="partner-title">Ofrece tus servicios <em>en Onto.</em></h2>
+            <p>¿Das clases particulares, haces reparaciones u ofreces asesorías a domicilio? Podrás registrar tu perfil para que los clientes te encuentren por servicio y zona.</p>
+          </div>
+          <div class="partner-banner-action">
+            <span class="soon-tag">Soon</span>
+            <a class="button button-primary" href="./proveedores.html">Quiero ofrecer mis servicios <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </div>
+        </div>
+      </section>
+
             </div>
           </div>
         </div>
@@ -219,11 +211,12 @@
       <p class="provider-footnote">No uses datos reales. Regresa a la pestaña del cliente para ver la comparación.</p>
     </main>
 
-    <dialog class="store-dialog" id="store-dialog" aria-labelledby="store-dialog-title" aria-describedby="store-dialog-message">
-      <h2 id="store-dialog-title">Próximamente</h2>
-      <p id="store-dialog-message"></p>
-      <form method="dialog"><button class="button button-primary" autofocus>Entendido</button></form>
+    <footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="#top" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="103" height="32"></a><span>Proyecto del Deskathon</span><a class="text-link" href="./proveedores.html">Para proveedores</a><a class="text-link" href="#top">Volver arriba <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a></div></footer>
+
+    <dialog class="soon-dialog" id="soon-dialog" aria-labelledby="soon-title" aria-describedby="soon-description">
+      <form method="dialog"><button type="submit" class="icon-button soon-close" aria-label="Cerrar aviso" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form>
+      <h2 id="soon-title">Soon</h2>
+      <p id="soon-description"></p>
     </dialog>
-    <footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="#top" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="103" height="32"></a><span>Proyecto del Deskathon</span><a class="text-link" href="#top">Volver arriba <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a></div></footer>
   </body>
 </html>
