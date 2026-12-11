@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => {
   const localApiPort = process.env.ONTO_LOCAL_API_PORT ?? '8000';
   return {
     base: './',
+    build: { rolldownOptions: { input: ['index.html', 'proveedores.html'] } },
     server: mode === 'workflow' ? { proxy: { '/api': `http://127.0.0.1:${localApiPort}` } } : undefined,
   };
 });

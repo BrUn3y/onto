@@ -1,6 +1,4 @@
-import '@fontsource-variable/inter/wght.css';
-import '@fontsource-variable/newsreader/wght-italic.css';
-import './style.css';
+import './site-ui';
 import { mountExampleDemo } from './demo-examples';
 import {
   ApiError, connectedAvailable, draftWithGemini, errorText, forgetDemoCode, geminiConfigured,
@@ -438,10 +436,6 @@ async function initWorkflow(gemini: boolean) {
     : publicWorkflow
       ? 'Usa solo datos de ejemplo. Los proyectos y enlaces de esta demo vencen en 24 horas. Las fotos se quedan en este dispositivo.'
       : 'Usa datos de ejemplo. El resumen se guarda en el servidor; tus fotos se quedan en este dispositivo.';
-  if (useGemini) {
-    getElement('gemini-provider').setAttribute('data-configured', '');
-    getElement('gemini-status').textContent = 'Configurado';
-  }
   resetButton.disabled = false;
   if (workflow.hasSavedProject) await restoreProject();
   else restart(false);
@@ -470,7 +464,6 @@ function initHostedAccess() {
     panel.querySelector('summary')!.textContent = 'Activar la demo privada con Gemini';
     getElement('hosted-code-info').textContent = 'Usa el código privado y solo datos de ejemplo. Al usar el chat, el texto se enviará a Gemini en Vertex AI. Las fotos no se envían ni se analizan.';
     getElement('demo-mode').textContent = 'Demo privada · Requiere código';
-    getElement('gemini-status').textContent = 'Requiere código';
     chatLog.replaceChildren();
     bubble('Activa Gemini con el código privado para iniciar la conversación.');
     suggestions.replaceChildren();
@@ -592,12 +585,4 @@ if (token !== null) {
   startProviderPage(page, token);
 } else {
   initCustomerDemo();
-  const storeDialog = getElement<HTMLDialogElement>('store-dialog');
-  const storeMessage = getElement('store-dialog-message');
-  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-store-notice]')) {
-    button.addEventListener('click', () => {
-      storeMessage.textContent = button.dataset.storeNotice ?? '';
-      storeDialog.showModal();
-    });
-  }
 }
