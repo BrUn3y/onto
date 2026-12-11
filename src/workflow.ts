@@ -1,3 +1,5 @@
+import { reviewWhatsAppMessage } from './whatsapp';
+
 export type Brief = Record<'scope' | 'location' | 'timing' | 'budget', string>;
 export type AgentTurn = { role: 'user' | 'assistant'; text: string };
 type DraftReply = { message: string; brief: Brief | null };
@@ -323,7 +325,17 @@ export class ProjectWorkflow {
       }
       list.append(item);
     }
-    this.view.replaceChildren(heading, intro, list, renderComparison(project.providers),
+    const whatsapp = element('section', '', 'whatsapp-fallback');
+    const prepare = action('Preparar WhatsApp', () => {
+      reviewWhatsAppMessage(project.brief, () => this.view.querySelector<HTMLButtonElement>('.prepare-whatsapp')?.focus());
+    }, 'preview-button prepare-whatsapp');
+    prepare.setAttribute('aria-haspopup', 'dialog');
+    whatsapp.append(
+      element('h4', '¿Tu proveedor no está registrado en Onto?'),
+      element('p', 'Revisa la solicitud de cotización y envíala tú por WhatsApp al contacto que elijas.'),
+      prepare,
+    );
+    this.view.replaceChildren(heading, intro, list, whatsapp, renderComparison(project.providers),
       action('Actualizar cotizaciones', (control) => void this.refresh(control), 'preview-button refresh-quotes'));
   }
 }

@@ -167,11 +167,12 @@ function showPrompt() {
     const hasCatalog = canShowCatalog();
     suggestions.replaceChildren();
     if (workflow.hasLoadedProject) {
-      bubble('Recuperé tu proyecto guardado. Puedes revisar las invitaciones y cotizaciones en el resumen.');
+      bubble('Recuperé tu proyecto guardado. En el resumen puedes revisar las cotizaciones o preparar un mensaje de WhatsApp.');
     } else if (hasCatalog && workflowEnabled) {
       bubble('Revisa el resumen. Si está correcto, guárdalo para invitar a un proveedor ficticio. Si quieres cambiarlo, reinicia la demo.');
       const save = button('Confirmar y guardar proyecto', 'chip', async () => {
         if (await workflow.save({ ...brief }, save)) {
+          showWhatsAppHint();
           suggestions.replaceChildren();
           updateBrief();
           results.querySelector<HTMLElement>('#workflow-heading')?.focus();
@@ -276,6 +277,10 @@ async function submitWithGemini(text: string) {
   }
 }
 
+function showWhatsAppHint() {
+  bubble('Si tu proveedor no está registrado en Onto, usa «Preparar WhatsApp» en el resumen. Podrás revisar la solicitud de cotización, elegir el contacto y enviarla tú.');
+}
+
 function showAgentReview(draft: Brief) {
   const form = document.createElement('form');
   form.className = 'brief-review';
@@ -315,6 +320,7 @@ function showAgentReview(draft: Brief) {
     save.textContent = 'Guardando con ADK…';
     try {
       if (await workflow.save(approved, save, true)) {
+        showWhatsAppHint();
         Object.assign(brief, approved);
         agentReview.replaceChildren();
         agentReview.hidden = true;

@@ -61,7 +61,9 @@ Deployment is run from Cloud Shell using the Google Cloud CLI. Google Places and
 | Development workspace | Deska and the Pi coding agent | Deska is used for task coordination and browser previews. Pi is used for coding and verification. Neither is a runtime dependency of Onto. |
 | Typography and artwork | Fontsource (Inter and Newsreader), Lobe Icons, Unsplash | Fonts and artwork are served locally. See the [model logo notices](public/llm-logo-notices.txt) and the hero photo credit below. |
 
-**Not integrated:** Google Places, external provider messaging, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation. OpenAI and Anthropic are shown as **Próximamente**; Onto does not call their APIs.
+**Manual WhatsApp fallback:** After confirming and saving a solar brief, choose **Preparar WhatsApp** to review and edit a quote request prefilled with the project, general location, timing, and budget. Only **Abrir WhatsApp** opens the draft; the customer chooses the recipient and sends it. Onto does not provide a phone number, include access keys or attachments, send messages, track delivery, or collect WhatsApp replies. The [self-contained walkthrough](public/whatsapp-test/index.html) uses fictional data and simulates link creation without opening WhatsApp. After the site is deployed, it is served at `/onto/whatsapp-test/` on GitHub Pages.
+
+**Not integrated:** Google Places, automatic outreach to external providers, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation. OpenAI and Anthropic are shown as **Próximamente**; Onto does not call their APIs.
 
 ## Run the static preview
 

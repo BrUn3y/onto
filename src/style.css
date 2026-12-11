@@ -191,7 +191,16 @@ h1 em, h2 em { color: var(--green); font: italic 520 1.13em/.95 var(--serif); le
 .preview-results .invitation-list { margin-block: .55rem .85rem; }
 .invitation-list li + li { border-top: 1px solid #e1e5d9; }
 .workflow-link { width: fit-content; margin-top: .24rem; color: var(--dark-green); text-underline-offset: .16em; font-weight: 620; }
-.quote-comparison { border-top: 1px solid #dce3d6; padding-top: .75rem; }
+.whatsapp-fallback, .quote-comparison { border-top: 1px solid #dce3d6; padding-top: .75rem; }
+.whatsapp-fallback { margin-bottom: .75rem; }
+.whatsapp-dialog { width: min(34rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: clamp(1rem, 4vw, 1.6rem); border: 1px solid var(--border); border-radius: 1rem; background: var(--card); color: var(--ink); }
+.whatsapp-dialog::backdrop { background: #19282085; }
+.whatsapp-dialog h2 { font-size: clamp(1.3rem, 4vw, 1.75rem); }
+.whatsapp-dialog p { margin: .6rem 0 .9rem; font-size: .9rem; line-height: 1.5; color: var(--subtle); }
+.whatsapp-dialog label { display: block; margin-bottom: .35rem; font-weight: 620; }
+.whatsapp-dialog textarea { width: 100%; padding: .65rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--paper); color: var(--ink); line-height: 1.45; resize: vertical; }
+.whatsapp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .75rem; }
+.whatsapp-actions a[aria-disabled='true'] { opacity: .65; cursor: default; }
 .preview-results .quote-card { background: var(--card); border: 1px solid var(--border); border-radius: .55rem; margin-bottom: .35rem; padding: .55rem; overflow-wrap: anywhere; }
 .preview-results .comparison-note { background: var(--sage); color: var(--dark-green); padding: .5rem .55rem; border-radius: .5rem; }
 .workflow-feedback:not(:empty) { margin-top: .6rem; font-size: .82rem; line-height: 1.45; color: var(--dark-green); }

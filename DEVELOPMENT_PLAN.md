@@ -19,6 +19,8 @@ Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini
 
 **Local milestone:** The fictional catalog supports brief confirmation, saved projects, approved invitations, and quotes from separate tabs. The FastAPI prototype uses SQLite; the static preview still works without it. The continuous Chromium run passed with live Vertex AI (`gemini-3.5-flash`) and fictional data: Gemini asked a follow-up in Spanish, ADK saved the edited $82,000 MXN budget only after explicit approval, and two quotes appeared automatically and persisted after reload. See the [end-to-end runbook](docs/ONTO-E2E-DRAFT.md). Photo analysis, Places, external provider contact, ADK tools for provider search/invitations/comparison, Firestore, and cloud deployment remain pending.
 
+**Manual WhatsApp fallback:** A confirmed, saved brief in the connected solar flow can open an editable quote request in WhatsApp with no preset recipient. The customer chooses the contact and sends the message; Onto neither sends nor records delivery. Automatically finding real contacts and adding an external quote-submission link are still pending.
+
 **Guided preview:** Five fictional examples rotate on reload and can be selected manually. The homepage visual matches the selected example. These [scenario fixtures](docs/e2e-examples/README.md) support editing a draft, approving invitations, and comparing sample quotes without a backend; the connected solar workflow remains separate.
 
 ## 3. Verify before publishing
