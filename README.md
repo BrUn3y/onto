@@ -2,7 +2,7 @@
 
 One request. Local providers. Comparable quotes.
 
-Onto has two demo modes in Mexican Spanish. The static preview uses fictional providers and fixed sample quotes without a server. The local workflow saves a project, generates invitations for fictional providers, and compares quotes submitted in another tab. Neither mode calls Gemini, searches live listings, uploads photos, or contacts businesses.
+Onto has a static preview and a local quote workflow in Mexican Spanish. The static preview uses fictional providers and fixed sample quotes without a server. The local workflow saves a project, generates invitations for fictional providers, and compares quotes submitted in another tab. An opt-in Gemini on Vertex AI mode can prepare the brief and save it through Google ADK. All provider data is fictional. Neither mode searches live listings, uploads photos, or contacts businesses.
 
 ## Run the static preview
 
@@ -32,10 +32,25 @@ Open `http://localhost:5173/#demo`, choose the solar example and the suggested a
 
 The local API uses `backend/onto.sqlite3` by default; set `ONTO_DB_PATH` to use another database file. The browser remembers the customer access key on that origin, so use the same URL when reloading. Resetting the demo forgets that key in the browser; it does not delete server records. Invitation links expire after seven days and show no customer brief or photos. This is a local-only demo: keep both servers on loopback, use fictional data, and do not expose the API to the internet. The regular production build remains static.
 
-Run the API tests with:
+### Optional: use Gemini and ADK for the brief
+
+Use a Google Cloud project with billing and the Vertex AI API enabled, an available Gemini model that supports structured output and function calling, and Application Default Credentials with Vertex AI inference access. For local development, `gcloud auth application-default login` sets up ADC. Do not put a key or credentials in the frontend or repository.
+
+In the API terminal, replace the standard command with:
 
 ```sh
-uv run --project backend --locked python -m unittest discover -s backend -v
+export ONTO_VERTEX_PROJECT=brun3y-d3d2a
+export ONTO_VERTEX_LOCATION=global
+export ONTO_VERTEX_MODEL='<available Gemini model ID>'
+uv run --project backend --locked --extra agent uvicorn app:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+Set the model ID and location from the project's Vertex AI model catalog. Keep `npm run dev:workflow` in the second terminal and reload the customer page. Choose **Usar el ejemplo solar** or type a fictitious project, answer the follow-up, and edit the summary before saving. The conversation can draft but has no write tool. **Confirmar y guardar proyecto** enables an ADK tool that writes exactly the approved fields to SQLite; the model cannot replace them. Only the conversation text goes to Vertex AI as input; photos are not uploaded or analyzed. The manual quote workflow still works when `ONTO_VERTEX_PROJECT` and `ONTO_VERTEX_MODEL` are unset.
+
+Run the API tests (including the real ADK runner with a stub model, no Google credentials needed):
+
+```sh
+uv run --project backend --locked --extra agent python -m unittest discover -s backend -v
 ```
 
 ## Project files

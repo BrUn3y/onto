@@ -19,5 +19,5 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Test the quote workflow
-        run: uv run --project backend --locked python -m unittest discover -s backend -v
+      - name: Test the quote workflow and ADK integration
+        run: uv run --project backend --locked --extra agent python -m unittest discover -s backend -v

@@ -1,5 +1,7 @@
+import asyncio
 import hashlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -13,6 +15,11 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+
+from briefs import ApprovedBrief, Brief, BriefAgent, DraftReply, DraftRequest
+
+logger = logging.getLogger(__name__)
+AGENT_DEADLINE = 35
 
 CATALOG = {
     "solar-loma": "Solar Loma",
@@ -36,18 +43,6 @@ CREATE TABLE IF NOT EXISTS invitations (
     UNIQUE (owner_hash, provider_id)
 );
 """
-
-BriefText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=480)]
-
-
-class Brief(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    scope: BriefText
-    location: BriefText
-    timing: BriefText
-    budget: BriefText
-
 
 class Quote(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -132,7 +127,35 @@ def invitation_view(invite: sqlite3.Row):
     return {"providerName": CATALOG[invite["provider_id"]], "status": invite["status"]}
 
 
-def create_app(db_path: Path) -> FastAPI:
+def check_service_area(brief: Brief):
+    if not re.search(r"\b(?:solar(?:es)?|fotovoltaic[oa]s?|photovoltaic)\b", brief.scope, re.I | re.A) or not re.search(
+        r"\b(?:zapopan|guadalajara)\b", brief.location, re.I | re.A
+    ):
+        raise HTTPException(422, "La demo solo cubre instalaciones solares en Guadalajara y Zapopan.")
+
+
+def store_project(brief: Brief, db: sqlite3.Connection):
+    key = secrets.token_urlsafe(32)
+    hashed_key = owner_hash(key)
+    db.execute("INSERT INTO projects VALUES (?, ?)", (hashed_key, brief.model_dump_json()))
+    return {"projectKey": key, "project": project_snapshot(db, hashed_key)}
+
+
+def configured_agent() -> BriefAgent | None:
+    project = os.environ.get("ONTO_VERTEX_PROJECT", "").strip()
+    model = os.environ.get("ONTO_VERTEX_MODEL", "").strip()
+    if not project and not model:
+        return None
+    if not project or not model:
+        raise RuntimeError("Set both ONTO_VERTEX_PROJECT and ONTO_VERTEX_MODEL for the agent mode.")
+    try:
+        from adk_brief import vertex_agent
+    except ImportError as error:
+        raise RuntimeError("Install the agent extra with uv sync --project backend --extra agent.") from error
+    return vertex_agent(project, model)
+
+
+def create_app(db_path: Path, agent: BriefAgent | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         app.state.db_path = db_path
@@ -155,16 +178,44 @@ def create_app(db_path: Path) -> FastAPI:
     async def invalid_data(_request: Request, _error: RequestValidationError):
         return JSONResponse(status_code=422, content={"detail": "Revisa los datos del formulario."})
 
+    def get_agent() -> BriefAgent:
+        if agent is None:
+            raise HTTPException(503, "Gemini no está configurado en esta demo local.")
+        return agent
+
+    @app.get("/api/capabilities")
+    def capabilities():
+        return {"gemini": agent is not None}
+
+    @app.post("/api/agent/draft", response_model=DraftReply)
+    async def draft_project(request: DraftRequest):
+        brief_agent = get_agent()
+        try:
+            async with asyncio.timeout(AGENT_DEADLINE):
+                return await brief_agent.draft(request)
+        except TimeoutError:
+            raise HTTPException(504, "Gemini tardó demasiado. Puedes volver a intentar.") from None
+        except Exception as error:
+            logger.warning("Gemini draft unavailable (%s)", type(error).__name__)
+            raise HTTPException(502, "Gemini no pudo preparar el borrador. Puedes volver a intentar.") from None
+
+    @app.post("/api/agent/projects", status_code=201)
+    async def save_agent_project(request: ApprovedBrief, db: Db):
+        brief_agent = get_agent()
+        check_service_area(request.brief)
+        try:
+            async with asyncio.timeout(AGENT_DEADLINE):
+                return await brief_agent.save(lambda: store_project(request.brief, db))
+        except TimeoutError:
+            raise HTTPException(504, "Gemini tardó demasiado. El borrador sigue disponible para volver a intentar.") from None
+        except Exception as error:
+            logger.warning("ADK save tool unavailable (%s)", type(error).__name__)
+            raise HTTPException(502, "No se pudo guardar el proyecto con ADK. Puedes volver a intentar.") from None
+
     @app.post("/api/projects", status_code=201)
     def create_project(brief: Brief, db: Db):
-        if not re.search(r"\b(?:solar(?:es)?|fotovoltaic[oa]s?|photovoltaic)\b", brief.scope, re.I | re.A) or not re.search(
-            r"\b(?:zapopan|guadalajara)\b", brief.location, re.I | re.A
-        ):
-            raise HTTPException(422, "La demo solo cubre instalaciones solares en Guadalajara y Zapopan.")
-        key = secrets.token_urlsafe(32)
-        hashed_key = owner_hash(key)
-        db.execute("INSERT INTO projects VALUES (?, ?)", (hashed_key, brief.model_dump_json()))
-        return {"projectKey": key, "project": project_snapshot(db, hashed_key)}
+        check_service_area(brief)
+        return store_project(brief, db)
 
     @app.get("/api/project")
     def read_project(key: Token, db: Db):
@@ -215,4 +266,4 @@ def create_app(db_path: Path) -> FastAPI:
     return app
 
 
-app = create_app(Path(os.environ.get("ONTO_DB_PATH", DEFAULT_DB)))
+app = create_app(Path(os.environ.get("ONTO_DB_PATH", DEFAULT_DB)), agent=configured_agent())

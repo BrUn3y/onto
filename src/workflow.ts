@@ -1,4 +1,6 @@
 export type Brief = Record<'scope' | 'location' | 'timing' | 'budget', string>;
+export type AgentTurn = { role: 'user' | 'assistant'; text: string };
+type DraftReply = { message: string; brief: Brief | null };
 
 type Quote = {
   totalMxn: number;
@@ -30,7 +32,7 @@ class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-async function api<T>(path: string, method = 'GET', key?: string, data?: unknown): Promise<T> {
+async function api<T>(path: string, method = 'GET', key?: string, data?: unknown, timeout = 8000): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' });
   if (key) headers.set('Authorization', `Bearer ${key}`);
   if (data !== undefined) headers.set('Content-Type', 'application/json');
@@ -38,7 +40,7 @@ async function api<T>(path: string, method = 'GET', key?: string, data?: unknown
   try {
     response = await fetch(`/api/${path}`, {
       method, headers, body: data === undefined ? undefined : JSON.stringify(data),
-      cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(8000),
+      cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(timeout),
     });
   } catch {
     throw new Error('No se pudo conectar al servidor local. Intenta de nuevo.');
@@ -53,7 +55,16 @@ async function api<T>(path: string, method = 'GET', key?: string, data?: unknown
   return result as T;
 }
 
-function errorText(error: unknown) {
+export async function geminiConfigured() {
+  const capabilities = await api<{ gemini: boolean }>('capabilities', 'GET', undefined, undefined, 2000);
+  return capabilities.gemini === true;
+}
+
+export function draftWithGemini(turns: AgentTurn[]) {
+  return api<DraftReply>('agent/draft', 'POST', undefined, { turns }, 40000);
+}
+
+export function errorText(error: unknown) {
   return error instanceof Error ? error.message : 'No se pudo completar la acción.';
 }
 
@@ -158,12 +169,16 @@ export class ProjectWorkflow {
     return this.project?.brief;
   }
 
-  async save(brief: Brief, control: HTMLButtonElement) {
+  async save(brief: Brief, control: HTMLButtonElement, useAgent = false) {
     await this.perform(async (current) => {
-      const result = await api<{ projectKey: string; project: Project }>('projects', 'POST', undefined, brief);
+      type Saved = { projectKey: string; project: Project };
+      const result = useAgent
+        ? await api<Saved>('agent/projects', 'POST', undefined, { approved: true, brief }, 40000)
+        : await api<Saved>('projects', 'POST', undefined, brief);
       if (!current()) return;
       this.key = result.projectKey;
-      let message = 'Proyecto guardado. Ya puedes aprobar una invitación.';
+      let message = useAgent ? 'Proyecto guardado con ADK. Ya puedes aprobar una invitación.'
+        : 'Proyecto guardado. Ya puedes aprobar una invitación.';
       try { localStorage.setItem(storageKey, this.key); }
       catch { message = 'Proyecto guardado, pero el navegador no puede recordar tu acceso al recargar.'; }
       this.render(result.project);
