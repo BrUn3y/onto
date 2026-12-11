@@ -53,9 +53,18 @@ Run the API tests (including the real ADK runner with a stub model, no Google cr
 uv run --project backend --locked --extra agent python -m unittest discover -s backend -v
 ```
 
+## Deska community panel
+
+**Onto — Cotizaciones** is a separate offline panel in [`deska-panel/`](deska-panel/). It compares three fictional solar quotes from Zapopan. The CFE switch distinguishes the lowest price from the lowest price that includes the paperwork. All offers remain visible. The only saved data is the switch setting, stored through the Deska SDK. No Vite server, API, sign-in, or live AI is needed to use the panel.
+
+- **Load locally:** In the Deska desktop app, open **Marketplace → Tuyos → Mis paneles → Crear un panel → Cargar una carpeta** and select `deska-panel/` (the folder that contains `panel.json`).
+- **Verify:** Run `node --test tests/deska-panel.test.mjs`. The package also passes the [official Deska browser preview checker](https://deska.dev/es/docs/panel-debugging) in light and dark themes. Before submitting, load the exact folder in the desktop app and verify keyboard focus, resizing, reload, reset, and operation without network access. The bundled screenshots were captured with the official preview host; verify that they match the desktop rendering.
+- **Submit for review:** From the loaded folder in Deska, choose **Enviar a revisión**. Check the author, version, captures, and empty permissions list before confirming. Suggested release notes: “Primera versión: compara tres cotizaciones solares ficticias de Zapopan y distingue cuáles incluyen el trámite con CFE. Funciona sin conexión y no requiere permisos.” The panel is not listed publicly until Deska approves it. This repository does not upload the package automatically.
+
 ## Project files
 
 - [Development plan](DEVELOPMENT_PLAN.md)
+- [Deska integration plan](DESKA_INTEGRATION_PLAN.md)
 - `public/assets/onto-logo.svg` and `public/assets/onto-mark.svg`: brand masters.
 - `public/assets/onto-logo.png` and `public/assets/onto-mark.png`: transparent PNG exports.
 - Hero photograph: [Watt A Lot on Unsplash](https://unsplash.com/photos/a-house-with-solar-panels-gqpuuF3a2tY). Illustrative only; not a project in the demo catalog.

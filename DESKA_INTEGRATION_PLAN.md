@@ -46,13 +46,14 @@ Use a self-contained `deska-panel/` folder, loaded directly in Deska. No separat
 
 | Path | Responsibility |
 | --- | --- |
-| `deska-panel/panel.json` | Schema 1; candidate ID `onto-cotizaciones`; version `0.1.0`; SDK 1; validate category, author and availability before submission; `contributes.panel` points to `index.html`, scope `workspace`, proposed starting size 560 × 640. Set `permissions: []` and `network: []`. |
+| `deska-panel/panel.json` | Schema 1; candidate ID `onto-cotizaciones`; version `0.1.0`; SDK 1; validate category, author and availability before submission; `contributes.panel` points to `index.html`, scope `workspace`, starting size 560 × 740. Set `permissions: []` and `network: []`. |
 | `deska-panel/index.html`, `app.css`, `app.js`, `icon.svg` | Semantic UI in `es-MX`; load classic `/__deska/sdk.js` before the app module; use `deska.ready()` before SDK calls; follow Deska theme tokens with Onto's leaf mark and card hierarchy. No external assets or scripts. |
 | `deska-panel/fixtures.mjs`, `compare.mjs` | Fictional fixture and pure comparison logic. Keep data numeric until formatting; return sorted copies, not mutated input. Reuse this logic if MCP is added. Keep the existing website untouched in v0.1; verify parity with the web example when its fixture changes. |
+| `deska-panel/preferences.mjs` | Versioned CFE preference stored through the Deska SDK. |
 | `tests/deska-panel.test.mjs` | Node built-in tests for fixture parity, comparison rules, storage defaults, manifest and package boundaries. Keep tests outside the loaded package. |
-| `deska-panel/screenshots/` | Add release screenshots only after desktop QA. Not required for local folder loading. |
+| `deska-panel/screenshots/` | Light and dark preview captures included for review. Verify against desktop rendering before submission. Not required for local folder loading. |
 
-Persist a versioned JSON preference such as `{ "schemaVersion": 1, "requiresCfe": true }` in `deska.storage`. It is shared by copies of this package on the computer, not a per-project data store, even with workspace scope. Tie the panel to neither `localStorage` nor `sessionStorage`, and do not assume a reload preserves DOM state. Rebuild from the fixture and the stored preference, keep text insertion safe, and avoid background polling or timers entirely.
+Persist a versioned JSON preference such as `{ "schemaVersion": 1, "requiresCfe": true }` in `deska.storage`. It is shared by copies of this package on the computer, not a per-project data store, even with workspace scope. Tie the panel to neither `localStorage` nor `sessionStorage`, and do not assume a reload preserves DOM state. Rebuild from the fixture and the stored preference, keep text insertion safe, and avoid background polling. Bound the startup wait so a missing or unresponsive bridge cannot block comparison.
 
 **Integration boundary:** packaged panels have an opaque origin, `network` is limited to declared HTTPS hosts, and APIs must pass the sandbox's CORS rules. Onto's relative `/api` relies on Vite's local HTTP proxy; it will not point to the Onto server from an installed panel. Do not tunnel, expose, or loosen CORS on the local API to make the panel work.
 
@@ -69,10 +70,12 @@ Persist a versioned JSON preference such as `{ "schemaVersion": 1, "requiresCfe"
 
 | Check | Expected result |
 | --- | --- |
-| Unit tests: `node --test tests/deska-panel.test.mjs` (planned) | Sort correctly without mutating input; cover ties, empty offers and no CFE matches; reject malformed stored versions; validate manifest paths and that network/permission declarations are empty. |
+| Unit tests: `node --test tests/deska-panel.test.mjs` | Sort correctly without mutating input; cover ties, empty offers and no CFE matches; reject malformed stored versions; validate manifest paths and that network/permission declarations are empty. |
 | Deska desktop, local folder | Check light and dark themes, keyboard-only navigation, focus visibility, long labels, and resized panels (target widths 320 and 560 px). The warning uses text, not color alone. Reload, close/reopen and open a second copy. Test offline and confirm the panel makes no external requests. |
 | Website and backend regression | Run `npm ci && npm run build` and `uv run --project backend --locked --extra agent python -m unittest discover -s backend -v`. Repeat the two-tab local flow in §2 before promoting the demo. This does not require a live Vertex AI call. |
 | Release check | Private data scan of package and screenshots. Capture 1–5 PNG, JPEG or WebP files in `screenshots/`, each ≤2 MB and 320–4096 px per side. Test the exact submitted folder in Deska, not only a browser or the SDK preview tool. |
+
+**v0.1.0 status:** Implemented. Unit tests, the official Deska browser preview checks, the web build, and the 11 backend tests passed. The preview also passed keyboard, reload/reset, malformed and full storage, theme switching, and narrow-width checks, with requests limited to the local preview host and package. Desktop folder QA and Marketplace submission are still pending; see [the README](README.md#deska-community-panel).
 
 Versioning: keep the same panel ID for compatible updates, and bump the version above every submission, including rejected ones. For a broken published release, fix forward with a new version; if necessary, hide the listing while it is addressed. Hiding does not remove installed copies. Keep the browser-based demo usable independently as the fallback.
 
