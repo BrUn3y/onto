@@ -1,0 +1,49 @@
+{
+  "id": "plomeria-fuga-lavabo",
+  "title": "Plomería · Fuga en un lavabo",
+  "category": "plomeria",
+  "input": {
+    "initialMessage": "Gotea la llave de paso debajo del lavabo en una casa en Jardines del Bosque, Guadalajara. Quiero que reparen la fuga, comprueben que ya no gotea e incluyan la refacción si hay que cambiar la llave.",
+    "followUpTopics": ["timing", "budget"],
+    "followUpMessage": "El goteo está contenido y no es una emergencia. Busco una visita dentro de 48 horas. Mi presupuesto es de hasta $2,800 MXN."
+  },
+  "draft": {
+    "scope": "Corregir la fuga en la llave de paso del lavabo, incluir la refacción si hace falta y comprobar que quede sin fugas.",
+    "location": "Jardines del Bosque, Guadalajara, Jalisco",
+    "timing": "Visita dentro de 48 horas; no es una emergencia.",
+    "budget": "Hasta $2,800 MXN"
+  },
+  "approvalEdit": {
+    "field": "budget",
+    "value": "Hasta $2,600 MXN"
+  },
+  "keyRequirement": "Incluir la refacción si se sustituye la llave de paso",
+  "offers": [
+    {
+      "providerId": "llave-clara-demo",
+      "providerName": "Llave Clara Demo",
+      "totalMxn": 1400,
+      "leadTime": { "amount": 24, "unit": "hours", "milestone": "visit" },
+      "warranty": "30 días sobre mano de obra",
+      "coversKeyRequirement": false,
+      "inclusions": ["Visita y mano de obra", "Prueba de fugas después del trabajo"],
+      "exclusions": ["Refacción de la llave de paso", "Sustitución de tuberías ocultas"]
+    },
+    {
+      "providerId": "caudal-casa-demo",
+      "providerName": "Caudal Casa Demo",
+      "totalMxn": 1950,
+      "leadTime": { "amount": 36, "unit": "hours", "milestone": "visit" },
+      "warranty": "90 días sobre mano de obra y refacción instalada",
+      "coversKeyRequirement": true,
+      "inclusions": ["Visita, mano de obra y refacción si se requiere", "Prueba de fugas después del trabajo"],
+      "exclusions": ["Sustitución de tuberías ocultas"]
+    }
+  ],
+  "expectedComparison": {
+    "priceOrder": ["llave-clara-demo", "caudal-casa-demo"],
+    "priceDifferenceMxn": 550,
+    "takeaway": "Llave Clara cuesta $550 MXN menos, pero no incluye la refacción. Caudal Casa sí la cubre. Las dos visitas propuestas están dentro de las 48 horas."
+  },
+  "extraChecks": ["No pedir dirección exacta ni teléfono para preparar el borrador.", "No presentar el precio de mano de obra como el costo final de la reparación si hay que comprar la refacción."]
+}
