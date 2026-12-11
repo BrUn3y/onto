@@ -7,13 +7,15 @@
     "dev": "vite",
     "dev:workflow": "vite --mode workflow",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
     "@fontsource-variable/newsreader": "^5.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.0.0",
     "typescript": "~5.9.3",
     "vite": "^8.4.2"

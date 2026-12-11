@@ -59,6 +59,18 @@ Run the API tests (including the real ADK runner with a stub model, no Google cr
 uv run --project backend --locked --extra agent python -m unittest discover -s backend -v
 ```
 
+## Browser end-to-end tests
+
+With Node.js, Python 3.12+, and `uv` installed, run:
+
+```sh
+npm ci
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Chromium suite starts Vite and the real FastAPI app on dedicated loopback ports (`48170` and `48171`), uses a temporary SQLite database, and runs without Gemini or Google credentials. It attaches a synthetic PNG to a solar conversation, checks the local preview, saves the brief after approval, collects two fictional quotes in separate tabs, and checks what survives a reload. It verifies that the photo stays in the customer tab and is never sent to the API. A second check covers removing an attachment and rejecting invalid ones. The same suite runs in the **Browser E2E** GitHub Actions workflow.
+
 ## Project files
 
 - [Development plan](DEVELOPMENT_PLAN.md)
