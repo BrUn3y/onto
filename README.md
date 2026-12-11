@@ -10,6 +10,27 @@ Onto has a static preview and a local quote workflow in Mexican Spanish. The sta
 
 The connected public solar demo is separate from the guided examples. In public mode, it runs without a code and does not use AI. A deployment can also offer **Probar con Gemini (requiere código)** against a separate private HTTPS API. It sends chat text to Vertex AI after activation; photos stay in the browser. See the [private Gemini deployment guide](deploy/vm/README.md#optional-private-gemini-demo-from-pages). The local workflow below also supports quote submissions and optional Gemini brief drafting.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    A["GitHub Actions"] -->|Builds with Vite| B["GitHub Pages: static frontend"]
+    B -->|Serves HTML, CSS and JavaScript| C["Browser: customer or invited provider"]
+    C -->|Guided mode| D["Five scripted scenarios<br/>No API calls or saved projects"]
+    C -->|Public solar demo over HTTPS| E["Compute Engine VM: Caddy → FastAPI<br/>No access code, no AI"]
+    E --> F[("Public SQLite on the VM")]
+    C -->|Private solar demo over HTTPS| G["Cloud Run: FastAPI<br/>Code to start projects or use AI"]
+    G --> H[("Private SQLite<br/>Ephemeral container storage")]
+    G --> I["Google ADK: draft and approved save"]
+    I -->|Server-side credentials| J["Gemini on Vertex AI"]
+```
+
+- **Quote workflow:** FastAPI stores the confirmed brief, invitations and quotes in the database for the selected mode. The customer uses a project access key, and each fictional provider uses a separate invitation token to submit a quote without seeing the private brief. The customer tab refreshes the comparison as quotes arrive.
+- **AI and photos:** On Pages, only the protected Gemini mode sends chat text to Vertex AI. Drafting cannot write to the database; after confirmation, the ADK save tool stores exactly the brief the customer approved. Photos stay in the browser in every mode.
+- **Local development:** Vite proxies `/api` to FastAPI on loopback. The local workflow uses its own SQLite database and can run with or without Gemini.
+
+See the [public API deployment guide](deploy/vm/README.md) and the [protected Gemini deployment guide](deploy/cloud-run/README.md).
+
 ## Development tools and services
 
 | Area | Tools and services | How Onto uses them |
@@ -18,11 +39,11 @@ The connected public solar demo is separate from the guided examples. In public 
 | Local API and storage | Python, uv, FastAPI, Pydantic, Uvicorn, SQLite | uv manages the locked Python environment. FastAPI and Pydantic validate project and quote requests, Uvicorn serves the loopback API, and SQLite stores projects, invitations, and quotes. |
 | Optional AI | Google Agent Development Kit (ADK), Google Gen AI SDK, Gemini on Google Cloud Vertex AI, Google Cloud CLI and Application Default Credentials (ADC) | ADK runs the Gemini brief agent and exposes one approval-gated tool, `save_confirmed_brief`. `gemini-3.5-flash` was tested with live Vertex AI. The Google Cloud CLI configures ADC locally for server-side access; no credentials go into the frontend. |
 | Testing | Python `unittest`, FastAPI `TestClient`, Playwright with Chromium | Backend tests cover the quote API and the ADK runner with a stub model. Playwright tests the local quote workflow in Chromium, including photo attachments and quote comparison. Neither suite needs Google credentials. |
-| Source control, CI, and hosting | Git, GitHub, GitHub CLI (`gh`), GitHub Actions, GitGuardian, GitHub Pages, Google Compute Engine, Caddy | Actions runs the frontend build, API tests, and browser tests. GitGuardian scans for exposed secrets. Pages serves the static `dist/` build; the optional connected API runs separately on a [VM behind Caddy](deploy/vm/README.md). |
+| Source control, CI, and hosting | Git, GitHub, GitHub CLI (`gh`), GitHub Actions, GitGuardian, GitHub Pages, Google Compute Engine, Caddy, Cloud Run | Actions builds and tests the app. Pages serves the static `dist/` build. The public solar API runs on a VM behind Caddy; the protected Gemini API can run separately on Cloud Run. |
 | Development workspace | Deska and the Pi coding agent | Deska is used for task coordination and browser previews. Pi is used for coding and verification. Neither is a runtime dependency of Onto. |
 | Typography and artwork | Fontsource (Inter and Newsreader), Lobe Icons, Unsplash | Fonts and artwork are served locally. See the [model logo notices](public/llm-logo-notices.txt) and the hero photo credit below. |
 
-**Not integrated:** Google Places, external provider messaging, Cloud Run, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation. OpenAI and Anthropic are shown as **Próximamente**; Onto does not call their APIs.
+**Not integrated:** Google Places, external provider messaging, Firestore, photo analysis, and the installable Deska panel are planned or under evaluation. OpenAI and Anthropic are shown as **Próximamente**; Onto does not call their APIs.
 
 ## Run the static preview
 
