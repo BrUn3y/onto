@@ -1,0 +1,12 @@
+# Read the immutable public revision directly; do not upload the operator's checkout.
+steps:
+  - name: gcr.io/cloud-builders/git
+    args: [clone, --no-checkout, https://github.com/BrUn3y/onto.git, source]
+  - name: gcr.io/cloud-builders/git
+    args: [-C, source, checkout, --detach, '${_REVISION}']
+  - name: gcr.io/cloud-builders/docker
+    args: [build, '--platform=linux/amd64', '--build-arg=ONTO_INSTALL_AGENT=1', '--tag=${_IMAGE}', source/backend]
+images: ['${_IMAGE}']
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 900s
