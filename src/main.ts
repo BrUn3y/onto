@@ -1,7 +1,11 @@
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import './style.css';
-import { draftWithGemini, errorText, geminiConfigured, ProjectWorkflow, startProviderPage, workflowEnabled, type AgentTurn, type Brief } from './workflow';
+import {
+  ApiError, draftWithGemini, errorText, forgetDemoCode, geminiConfigured, hostedWorkflow, localWorkflow,
+  openHostedWorkflow, ProjectWorkflow, startProviderPage, storedDemoCode, workflowEnabled,
+  type AgentTurn, type Brief,
+} from './workflow';
 
 type BriefField = keyof Brief;
 type ResultView = 'providers' | 'quotes';
@@ -409,22 +413,64 @@ async function restoreProject() {
   }
 }
 
+async function initWorkflow(gemini: boolean) {
+  workflow.activate();
+  useGemini = gemini;
+  const mode = hostedWorkflow ? 'Demo conectada' : 'Demo local';
+  getElement('demo-mode').textContent = `${mode} · ${useGemini ? 'Gemini en Vertex AI' : 'Sin IA activa'}`;
+  getElement('demo-privacy').textContent = useGemini
+    ? 'Usa solo datos de ejemplo: el resumen se guarda en el servidor y el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.'
+    : 'Usa datos de ejemplo. El resumen se guarda en el servidor; tus fotos se quedan en este dispositivo.';
+  if (useGemini) {
+    getElement('gemini-provider').setAttribute('data-configured', '');
+    getElement('gemini-status').textContent = 'Configurado';
+  }
+  resetButton.disabled = false;
+  if (workflow.hasSavedProject) await restoreProject();
+  else restart(false);
+}
+
 async function initLocalWorkflow() {
-  getElement('demo-mode').textContent = 'Demo local · Sin IA activa';
-  getElement('demo-privacy').textContent = 'Usa datos de ejemplo. El resumen se guarda en el servidor local; tus fotos se quedan en este dispositivo.';
   resetButton.disabled = true;
   lockComposer(true);
   suggestions.replaceChildren();
-  try { useGemini = await geminiConfigured(); } catch { /* Keep the manual workflow available. */ }
-  if (useGemini) {
-    getElement('demo-mode').textContent = 'Gemini en Vertex AI · Demo local';
-    getElement('gemini-provider').setAttribute('data-configured', '');
-    getElement('gemini-status').textContent = 'Configurado';
-    getElement('demo-privacy').textContent = 'Usa solo datos de ejemplo: el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.';
+  await initWorkflow(await geminiConfigured().catch(() => false));
+}
+
+function initHostedAccess() {
+  const panel = getElement<HTMLDetailsElement>('hosted-access');
+  const form = getElement<HTMLFormElement>('hosted-access-form');
+  const input = getElement<HTMLInputElement>('demo-code');
+  const activate = form.querySelector<HTMLButtonElement>('button')!;
+  const status = getElement('hosted-access-status');
+  panel.hidden = false;
+
+  async function connect(code: string, userSubmitted = false) {
+    if (activate.disabled) return;
+    activate.disabled = true;
+    status.textContent = 'Conectando con el servidor…';
+    let gemini: boolean;
+    try {
+      gemini = await openHostedWorkflow(code);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) forgetDemoCode();
+      status.textContent = errorText(error);
+      panel.open = true;
+      activate.disabled = false;
+      return;
+    }
+    input.value = '';
+    panel.hidden = true;
+    await initWorkflow(gemini);
+    if (userSubmitted && !workflow.hasLoadedProject) messageInput.focus();
   }
-  resetButton.disabled = false;
-  if (workflow.hasSavedProject) void restoreProject();
-  else restart(false);
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void connect(input.value, true);
+  });
+  const stored = storedDemoCode();
+  if (stored) void connect(stored);
 }
 
 const providerHash = () => location.hash.startsWith('#cotizar=') ? location.hash.slice(9) : null;
@@ -437,5 +483,6 @@ if (token !== null) {
   startProviderPage(page, token);
 } else {
   restart(false);
-  if (workflowEnabled) void initLocalWorkflow();
+  if (localWorkflow) void initLocalWorkflow();
+  else if (hostedWorkflow) initHostedAccess();
 }

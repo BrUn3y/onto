@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!app.py
+!briefs.py
+!adk_brief.py
+!healthcheck.py

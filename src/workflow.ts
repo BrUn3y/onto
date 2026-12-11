@@ -20,33 +20,56 @@ type Provider = {
 };
 type Project = { brief: Brief; providers: Provider[] };
 
-export const workflowEnabled = import.meta.env.MODE === 'workflow';
-const storageKey = 'onto-local-project-key';
+export const localWorkflow = import.meta.env.MODE === 'workflow';
+const apiOrigin = localWorkflow ? '' : (import.meta.env.VITE_ONTO_API_ORIGIN as string | undefined)?.trim().replace(/\/$/, '') ?? '';
+export const hostedWorkflow = Boolean(apiOrigin);
+export let workflowEnabled = localWorkflow;
+const storageKey = hostedWorkflow ? `onto-project-key:${apiOrigin}` : 'onto-local-project-key';
+const accessKey = `onto-demo-access:${apiOrigin}`;
+let demoCode = '';
+
+export function storedDemoCode() {
+  try { return sessionStorage.getItem(accessKey) ?? ''; } catch { return ''; }
+}
+
+export function forgetDemoCode() {
+  try { sessionStorage.removeItem(accessKey); } catch { /* Storage can be blocked. */ }
+}
+
+export async function openHostedWorkflow(code: string) {
+  const capabilities = await api<{ gemini?: boolean } | null>('capabilities', 'GET', undefined, undefined, 8000, code);
+  if (typeof capabilities?.gemini !== 'boolean') throw new Error('El servidor no respondió como se esperaba.');
+  demoCode = code;
+  workflowEnabled = true;
+  try { sessionStorage.setItem(accessKey, code); } catch { /* Keep the code in memory for this page. */ }
+  return capabilities.gemini === true;
+}
 const currency = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
 const statusLabel: Record<Provider['status'], string> = {
   uninvited: 'Sin invitación', pending: 'En espera', accepted: 'Aceptada',
   declined: 'Rechazada', quoted: 'Cotización recibida', expired: 'Enlace vencido',
 };
 
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-async function api<T>(path: string, method = 'GET', key?: string, data?: unknown, timeout = 8000): Promise<T> {
+async function api<T>(path: string, method = 'GET', key?: string, data?: unknown, timeout = 8000, code = demoCode): Promise<T> {
   const headers = new Headers({ Accept: 'application/json' });
   if (key) headers.set('Authorization', `Bearer ${key}`);
+  if (!key && code) headers.set('X-Onto-Demo-Key', code);
   if (data !== undefined) headers.set('Content-Type', 'application/json');
   let response: Response;
   try {
-    response = await fetch(`/api/${path}`, {
+    response = await fetch(`${apiOrigin}/api/${path}`, {
       method, headers, body: data === undefined ? undefined : JSON.stringify(data),
-      cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(timeout),
+      cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(timeout),
     });
   } catch {
-    throw new Error('No se pudo conectar al servidor local. Intenta de nuevo.');
+    throw new Error('No se pudo conectar al servidor de cotizaciones. Intenta de nuevo.');
   }
   if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error('El servidor local de cotizaciones no está disponible.');
+    throw new Error('El servidor de cotizaciones no está disponible.');
   }
   const result = await response.json();
   if (!response.ok) {
@@ -127,16 +150,17 @@ export class ProjectWorkflow {
 
   constructor(private container: HTMLElement) {
     this.feedback.setAttribute('role', 'status');
-    if (workflowEnabled) {
-      try { this.key = localStorage.getItem(storageKey); } catch { /* Storage can be blocked. */ }
-      window.addEventListener('focus', () => void this.sync());
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) void this.sync(); });
-      window.setInterval(() => {
-        if (!document.hidden && this.project?.providers.some(({ status }) => status === 'pending' || status === 'accepted')) {
-          void this.sync();
-        }
-      }, 3000);
-    }
+  }
+
+  activate() {
+    try { this.key = localStorage.getItem(storageKey); } catch { /* Storage can be blocked. */ }
+    window.addEventListener('focus', () => void this.sync());
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void this.sync(); });
+    window.setInterval(() => {
+      if (!document.hidden && this.project?.providers.some(({ status }) => status === 'pending' || status === 'accepted')) {
+        void this.sync();
+      }
+    }, 3000);
   }
 
   get hasSavedProject() { return Boolean(this.key); }
@@ -324,7 +348,7 @@ export function startProviderPage(page: HTMLElement, token: string) {
     }
   }
 
-  if (!workflowEnabled) feedback.textContent = 'Los enlaces para cotizar solo están disponibles en la demo con servidor local.';
+  if (!hostedWorkflow && !localWorkflow) feedback.textContent = 'Los enlaces para cotizar solo están disponibles en la demo conectada a un servidor.';
   else if (!/^[A-Za-z0-9_-]{43}$/.test(token)) feedback.textContent = 'El enlace de invitación no es válido.';
   else {
     content.append(element('p', 'Abriendo la invitación…'));

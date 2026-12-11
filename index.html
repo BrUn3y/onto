@@ -98,6 +98,18 @@
             <h2 id="demo-title">Pruébalo <em>con un ejemplo.</em></h2>
             <p>Planea una instalación solar para tu casa. Convierte una conversación en una solicitud y explora proveedores y cotizaciones de ejemplo.</p>
           </div>
+          <details class="hosted-access" id="hosted-access" hidden>
+            <summary>Activar la demo con invitaciones</summary>
+            <form id="hosted-access-form">
+              <p>La vista previa no requiere código. Activa la demo conectada para guardar un proyecto y probar los enlaces de proveedores ficticios. Usa solo datos de ejemplo. Al activar se reinicia el borrador actual.</p>
+              <label for="demo-code">Código de acceso</label>
+              <div class="hosted-access-controls">
+                <input id="demo-code" type="password" autocomplete="off" minlength="43" maxlength="128" pattern="[A-Za-z0-9_\-]{43,128}" required>
+                <button class="preview-button" type="submit">Activar demo</button>
+              </div>
+              <p class="workflow-feedback" id="hosted-access-status" role="status"></p>
+            </form>
+          </details>
           <div class="workspace">
             <div class="workspace-bar">
               <div class="agent-identity"><span class="agent-avatar"><img src="/assets/onto-mark.svg" alt="" width="26" height="26"></span><div><strong>Asistente de Onto</strong><small id="demo-mode">Vista previa · Sin IA activa</small></div></div>
