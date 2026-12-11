@@ -23,10 +23,27 @@ type Project = { brief: Brief; providers: Provider[] };
 export const localWorkflow = import.meta.env.MODE === 'workflow';
 const apiOrigin = localWorkflow ? '' : (import.meta.env.VITE_ONTO_API_ORIGIN as string | undefined)?.trim().replace(/\/$/, '') ?? '';
 export const hostedWorkflow = Boolean(apiOrigin);
+export const publicWorkflow = hostedWorkflow && import.meta.env.VITE_ONTO_PUBLIC_DEMO === '1';
 export let workflowEnabled = localWorkflow;
-const storageKey = hostedWorkflow ? `onto-project-key:${apiOrigin}` : 'onto-local-project-key';
+const storageKey = publicWorkflow ? `onto-public-project-key:${apiOrigin}`
+  : hostedWorkflow ? `onto-project-key:${apiOrigin}` : 'onto-local-project-key';
 const accessKey = `onto-demo-access:${apiOrigin}`;
+const publicAccessKey = `onto-public-demo-active:${apiOrigin}`;
 let demoCode = '';
+
+export function wasPublicDemoActive() {
+  try { return sessionStorage.getItem(publicAccessKey) === '1'; } catch { return false; }
+}
+
+export async function openPublicWorkflow() {
+  const capabilities = await api<{ gemini?: boolean; publicDemo?: boolean } | null>('capabilities');
+  if (capabilities?.publicDemo !== true || capabilities.gemini !== false) {
+    throw new Error('La demo sin código no está disponible. Puedes seguir usando la vista previa.');
+  }
+  workflowEnabled = true;
+  try { sessionStorage.setItem(publicAccessKey, '1'); } catch { /* Keep the workflow active for this page. */ }
+  return false;
+}
 
 export function storedDemoCode() {
   try { return sessionStorage.getItem(accessKey) ?? ''; } catch { return ''; }

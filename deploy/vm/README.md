@@ -1,6 +1,6 @@
 # Deploy Onto on `ibm-bob`
 
-GitHub Pages at `https://brun3y.github.io/onto/` serves only the static frontend. FastAPI and SQLite run on the VM in `brun3y-d3d2a` (`us-west1-b`). The public example works without the API. The connected workflow requires a demo code to create projects or use Gemini; provider invitations use separate, expiring tokens and never reveal the customer's brief.
+GitHub Pages at `https://brun3y.github.io/onto/` serves only the static frontend. FastAPI and SQLite run on the VM in `brun3y-d3d2a` (`us-west1-b`). The public example works without the API. The connected workflow defaults to private access; it can also run as a public demo with fictitious providers and Gemini disabled. Provider invitations use separate, expiring tokens and never reveal the customer's brief.
 
 ## Existing Caddy on `ibm-bob` (no Docker)
 
@@ -19,6 +19,30 @@ printf '%s\n' "$work/onto-demo.tar.gz"
 Upload the archive to the VM home directory, extract it to a new directory, then run `sudo sh onto-demo/install.sh` from the extraction directory. Check `/healthz` (200) and `/api/capabilities` without a demo code (401) at `http://127.0.0.1:8011`. The installer creates a private code in `/etc/onto-demo.env`, never prints it, and does not change Caddy. Keep this initial service in manual mode (no Gemini).
 
 After confirming local health, add a site for a dedicated API hostname in the existing Caddy configuration. Route `/api/*` and `/healthz` to `127.0.0.1:8011`, enforce a 32 KiB body limit, and return 404 for other routes. Back up the existing configuration and validate the complete config before a graceful reload. Verify HTTPS before configuring GitHub Pages. To stop the new service without touching its database or the existing sites, run `sudo systemctl disable --now onto-demo.service`.
+
+### Public connected demo on `ibm-bob`
+
+Deploy the current `backend/app.py` in `/opt/onto-demo` before switching modes. Keep `/etc/onto-demo.env` private and leave its demo key intact. With `sudo systemctl edit onto-demo.service`, add a drop-in:
+
+```ini
+[Service]
+Environment=ONTO_PUBLIC_DEMO=1
+UnsetEnvironment=ONTO_VERTEX_PROJECT ONTO_VERTEX_MODEL
+```
+
+Restart only `onto-demo.service`, then check the live HTTPS API:
+
+```sh
+API=https://onto-136-66-247-18.sslip.io
+curl --fail "$API/healthz"
+curl --fail -H 'Origin: https://brun3y.github.io' "$API/api/capabilities"
+```
+
+Capabilities should return `{"gemini":false,"publicDemo":true}` with no code. Set the repository Actions variable `VITE_ONTO_PUBLIC_DEMO=1` and rerun **Deploy to GitHub Pages** on `main`. A fresh visitor can activate the connected demo without a code or use the local preview without contacting the API.
+
+Public mode has no global end date. Each public project and its links expire after 24 hours; expired rows are removed on restart or the next successful project creation. Public projects live in a separate `onto-public.sqlite3` database; the private database is not opened in this mode. Only the fictitious catalog is available. The service caps creation at 30 projects per minute and 500 active projects across all visitors. The allowed `Origin` is a browser restriction, not authentication; the API is public. Owner and provider tokens still protect access to existing projects and invitations. Use only example data.
+
+Disabling GitHub Pages removes the website but does **not** stop the VM API. To take both offline, disable Pages and run `sudo systemctl disable --now onto-demo.service` on `ibm-bob`. To switch back to private mode instead, remove the public-mode drop-in, reload systemd and restart Onto, unset `VITE_ONTO_PUBLIC_DEMO`, and redeploy Pages. Neither option requires changing Caddy or deleting data.
 
 ## Fresh VM with Docker Compose
 

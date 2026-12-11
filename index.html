@@ -115,6 +115,10 @@
           </div>
           <details class="hosted-access" id="hosted-access" hidden>
             <summary>Activar la demo con invitaciones</summary>
+            <div id="public-access-controls" hidden>
+              <p>Prueba las invitaciones y cotizaciones con proveedores ficticios, sin código. Usa solo datos de ejemplo. Al activar se reinicia el borrador actual.</p>
+              <button id="public-access-button" class="preview-button" type="button">Activar demo sin código</button>
+            </div>
             <form id="hosted-access-form">
               <p>La vista previa no requiere código. Activa la demo conectada para guardar un proyecto y probar los enlaces de proveedores ficticios. Usa solo datos de ejemplo. Al activar se reinicia el borrador actual.</p>
               <label for="demo-code">Código de acceso</label>
@@ -122,8 +126,8 @@
                 <input id="demo-code" type="password" autocomplete="off" minlength="43" maxlength="128" pattern="[A-Za-z0-9_\-]{43,128}" required>
                 <button class="preview-button" type="submit">Activar demo</button>
               </div>
-              <p class="workflow-feedback" id="hosted-access-status" role="status"></p>
             </form>
+            <p class="workflow-feedback" id="hosted-access-status" role="status"></p>
           </details>
           <div class="workspace">
             <div class="workspace-bar">
