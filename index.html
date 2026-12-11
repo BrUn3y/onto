@@ -31,6 +31,13 @@
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.2 2.8 7.3 7 10 4.2-2.7 7-5.8 7-10V6l-7-3Z"/><path d="m9 11 2 2 4-4"/></symbol>
       <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
+      <symbol id="store-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M17.05 12.3c.03 3.03 2.66 4.04 2.69 4.05-.02.07-.42 1.44-1.38 2.85-.84 1.22-1.71 2.44-3.08 2.46-1.35.02-1.78-.8-3.32-.8s-2.02.78-3.3.83c-1.32.05-2.32-1.32-3.16-2.54-1.72-2.49-3.03-7.03-1.26-10.1.88-1.52 2.45-2.49 4.16-2.52 1.3-.03 2.53.88 3.32.88.79 0 2.28-1.08 3.85-.92.65.03 2.48.26 3.65 1.97-.09.06-2.2 1.29-2.17 3.84zm-2.52-7.46c.7-.85 1.17-2.03 1.04-3.2-1.01.04-2.24.68-2.97 1.53-.65.75-1.22 1.95-1.07 3.09 1.13.09 2.29-.57 3-1.42z"/></symbol>
+      <symbol id="store-play" viewBox="0 0 24 24">
+        <path fill="#32BBF5" d="M3.85 2.24c-.45.31-.7.85-.7 1.53v16.46c0 .68.25 1.22.7 1.53L13.7 12z"/>
+        <path fill="#00D37F" d="M16.9 8.86 5.34 2.23c-.6-.35-1.09-.29-1.49.01L13.7 12z"/>
+        <path fill="#FFCD00" d="m20.9 11.15-4-2.29L13.7 12l3.2 3.14 4-2.29c.88-.5.88-1.2 0-1.7z"/>
+        <path fill="#FF5252" d="m3.85 21.76 9.85-9.76 3.2 3.14-11.56 6.63c-.6.35-1.09.29-1.49-.01z"/>
+      </symbol>
       <!-- Provider marks from Lobe Icons; see llm-logo-notices.txt. -->
       <defs>
         <path id="gemini-shape" d="M20.616 10.835a14.147 14.147 0 0 1-4.45-3.001 14.111 14.111 0 0 1-3.678-6.452.503.503 0 0 0-.975 0 14.134 14.134 0 0 1-3.679 6.452 14.155 14.155 0 0 1-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 0 0 0 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 0 1 4.45 3.001 14.112 14.112 0 0 1 3.679 6.453.502.502 0 0 0 .975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 0 1 3.001-4.45 14.113 14.113 0 0 1 6.453-3.678.503.503 0 0 0 0-.975 13.245 13.245 0 0 1-2.003-.678z"/>
@@ -70,6 +77,17 @@
             <a class="text-link" href="#how">Cómo funciona <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></a>
           </div>
           <span class="hero-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Prueba la demo sin crear una cuenta.</span>
+          <div class="app-stores" role="group" aria-label="Onto en tu celular">
+            <div class="store-actions">
+              <button class="store-badge" type="button" aria-haspopup="dialog" aria-describedby="store-caption" data-store-notice="Onto para iPhone aún no está disponible en la App Store.">
+                <svg class="store-logo" aria-hidden="true"><use href="#store-apple"/></svg><span>App Store</span>
+              </button>
+              <button class="store-badge" type="button" aria-haspopup="dialog" aria-describedby="store-caption" data-store-notice="Onto para Android aún no está disponible en Google Play.">
+                <svg class="store-logo" aria-hidden="true"><use href="#store-play"/></svg><span>Google Play</span>
+              </button>
+            </div>
+            <p class="store-caption" id="store-caption"><strong>Próximamente:</strong> Onto para iPhone y Android.</p>
+          </div>
         </div>
         <figure class="hero-visual" id="hero-example">
           <figcaption class="photo-label"><svg class="icon" aria-hidden="true"><use id="hero-example-icon" href="#i-sun"/></svg> Proyecto de ejemplo <span class="photo-separator" aria-hidden="true">/</span> <span id="hero-category">Energía solar</span></figcaption>
@@ -200,6 +218,11 @@
       <p class="provider-footnote">No uses datos reales. Regresa a la pestaña del cliente para ver la comparación.</p>
     </main>
 
+    <dialog class="store-dialog" id="store-dialog" aria-labelledby="store-dialog-title" aria-describedby="store-dialog-message">
+      <h2 id="store-dialog-title">Próximamente</h2>
+      <p id="store-dialog-message"></p>
+      <form method="dialog"><button class="button button-primary" autofocus>Entendido</button></form>
+    </dialog>
     <footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="#top" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="103" height="32"></a><span>Proyecto del Deskathon</span><a class="text-link" href="#top">Volver arriba <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></a></div></footer>
   </body>
 </html>

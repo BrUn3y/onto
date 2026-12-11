@@ -586,4 +586,12 @@ if (token !== null) {
   startProviderPage(page, token);
 } else {
   initCustomerDemo();
+  const storeDialog = getElement<HTMLDialogElement>('store-dialog');
+  const storeMessage = getElement('store-dialog-message');
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-store-notice]')) {
+    button.addEventListener('click', () => {
+      storeMessage.textContent = button.dataset.storeNotice ?? '';
+      storeDialog.showModal();
+    });
+  }
 }
