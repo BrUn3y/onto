@@ -418,8 +418,8 @@ async function initLocalWorkflow() {
   try { useGemini = await geminiConfigured(); } catch { /* Keep the manual workflow available. */ }
   if (useGemini) {
     getElement('demo-mode').textContent = 'Gemini en Vertex AI · Demo local';
-    getElement<HTMLSelectElement>('model').options[0].textContent = 'Gemini';
-    getElement('model-note').textContent = 'Gemini ayuda a preparar el borrador. El catálogo de proveedores sigue siendo ficticio.';
+    getElement('gemini-provider').setAttribute('data-configured', '');
+    getElement('gemini-status').textContent = 'Configurado';
     getElement('demo-privacy').textContent = 'Usa solo datos de ejemplo: el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.';
   }
   resetButton.disabled = false;
