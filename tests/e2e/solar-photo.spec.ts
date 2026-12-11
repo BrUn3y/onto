@@ -66,8 +66,10 @@ test('attach a local photo, save the solar brief, and receive two quotes without
   }
   await expect(page.locator('#project-status')).toHaveText('Borrador listo');
   await expect(page.getByRole('button', { name: /Aprobar invitación/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Preparar WhatsApp' })).toHaveCount(0);
   expect(writes).toEqual([]);
   await page.getByRole('button', { name: 'Confirmar y guardar proyecto' }).click();
+  await expect(page.getByRole('button', { name: 'Preparar WhatsApp' })).toBeVisible();
   await expect(page.locator('#project-status')).toHaveText('Guardado');
   await expectLocalPhoto(page.getByRole('log').getByAltText(note));
 
