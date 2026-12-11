@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3ea">
+  <meta name="description" content="Ve cómo Onto convierte un proyecto solar en un borrador aprobado y compara dos cotizaciones de ejemplo.">
+  <title>Onto — Demo de punta a punta</title>
+  <style>
+    :root { color-scheme: light; font: 100%/1.55 system-ui, sans-serif; color: #203c2d; background: #f7f3ea; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(62rem, 100%); margin-inline: auto; padding: clamp(1rem, 5vw, 3rem); }
+    .brand { display: inline-flex; align-items: center; }
+    .brand img { display: block; width: 6.5rem; height: auto; }
+    .label { margin: 2rem 0 .25rem; color: #365640; font-weight: 700; }
+    h1 { margin: 0; font: 600 clamp(2rem, 6vw, 4rem)/1.05 Georgia, serif; }
+    .intro { max-width: 62ch; margin: 1rem 0 1.5rem; }
+    video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #182a22; border-radius: 1rem; }
+    .links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+    a { color: #234b36; text-underline-offset: .18em; }
+    a:focus-visible, video:focus-visible { outline: .2rem solid #2d6749; outline-offset: .2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="../" aria-label="Onto, inicio"><img src="../assets/onto-logo.svg" alt="Onto"></a>
+    <p class="label">Demo grabada · 1:11 · Español de México</p>
+    <h1>De una solicitud a dos cotizaciones</h1>
+    <p class="intro">Ve cómo Gemini prepara un borrador para una instalación solar en Zapopan, ADK lo guarda tras la confirmación y Onto compara dos cotizaciones ficticias con y sin trámite ante CFE.</p>
+    <video controls playsinline preload="metadata" aria-label="Demo grabada del flujo completo de Onto">
+      <source src="onto-e2e.mp4" type="video/mp4">
+      <track kind="captions" label="Español (México)" srclang="es-MX" src="onto-e2e.es.vtt" default>
+      Tu navegador no puede reproducir el video. <a href="onto-e2e.mp4">Abre el archivo MP4</a>.
+    </video>
+    <p class="links"><a href="onto-e2e.mp4">Abrir el MP4</a><a href="onto-e2e.es.vtt" download>Descargar subtítulos</a><a href="../#demo">Probar la vista estática</a></p>
+  </main>
+</body>
+</html>

@@ -1,5 +1,23 @@
 import { expect, test } from '@playwright/test';
 
+for (const width of [390, 1280]) {
+  test(`store badges show a dismissible notice at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 });
+    await page.goto('/');
+    const dialog = page.getByRole('dialog', { name: 'Soon' });
+    for (const [store, platform] of [['App Store', 'iPhone'], ['Google Play', 'Android']]) {
+      const badge = page.getByRole('button', { name: store, exact: true });
+      await badge.click();
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toContainText(platform);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toBeHidden();
+      await expect(badge).toBeFocused();
+      await expect(page).toHaveURL('/');
+    }
+  });
+}
+
 test('the guided demo credits Gemini without presenting a model selector or claiming active AI', async ({ page }) => {
   await page.goto('/#demo');
   const workspaceBar = page.locator('.workspace-bar');
@@ -12,7 +30,9 @@ test('the guided demo credits Gemini without presenting a model selector or clai
 
 test('the provider page previews search without collecting registration data', async ({ page }) => {
   await page.goto('/#proveedores');
-  await page.getByRole('link', { name: 'Quiero ofrecer mis servicios' }).click();
+  const providerBanner = page.getByRole('region', { name: 'Ofrece tus servicios en Onto.' });
+  await expect(page.locator('#demo').getByRole('region', { name: 'Ofrece tus servicios en Onto.' })).toHaveCount(0);
+  await providerBanner.getByRole('link', { name: 'Quiero ofrecer mis servicios' }).click();
   await expect(page).toHaveURL(/\/proveedores\.html$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ofrece tus servicios. Haz que te encuentren.');
   await expect(page.getByText('Clases de guitarra a domicilio en Zapopan')).toBeVisible();

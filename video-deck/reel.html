@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Onto · Reel</title>
+  <link rel="stylesheet" href="brand.css">
+  <link rel="stylesheet" href="reel.css">
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.5-3A7.5 7.5 0 1 1 20 11.5Z"/><path d="M9 11.5h7m-7 3h4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></symbol>
+  </svg>
+  <main class="reel" data-scene="hook">
+    <header class="rail safe">
+      <img class="logo" src="assets/onto-logo.svg" alt="Onto">
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </header>
+    <section id="hook" class="scene safe">
+      <p class="tag enter">Energía solar residencial</p>
+      <h1 class="enter">¿Paneles<br><em>solares?</em></h1>
+      <p class="lead enter">Pedir cotizaciones no debería ser otro proyecto.</p>
+      <figure class="house enter">
+        <img src="assets/solar-home.webp" alt="Casa con paneles solares en el techo">
+        <figcaption>Zapopan, Jalisco <span>·</span> Caso de ejemplo</figcaption>
+      </figure>
+    </section>
+    <section id="agent" class="scene safe" hidden>
+      <p class="tag enter">La propuesta de Onto</p>
+      <h1 class="enter">Tú lo pides.<br><em>Onto hace<br>el resto.</em></h1>
+      <ol class="steps">
+        <li class="enter" data-from="0"><span class="icon-tile"><svg><use href="#chat"/></svg></span><div><small>01 · Tú</small><strong>Describe tu proyecto</strong></div></li>
+        <li class="enter" data-from="1"><span class="icon-tile"><svg><use href="#search"/></svg></span><div><small>02 · Tu agente</small><strong>Busca y revisa proveedores</strong></div></li>
+        <li class="enter" data-from="2"><span class="icon-tile"><svg><use href="#check"/></svg></span><div><small>03 · Tu agente</small><strong>Pide y organiza las cotizaciones</strong></div></li>
+      </ol>
+    </section>
+    <section id="compare" class="scene safe" hidden>
+      <p class="tag enter">Cotizaciones de ejemplo</p>
+      <h1 class="enter">No solo<br><em>el precio.</em></h1>
+      <div class="quotes enter">
+        <article class="quote missing">
+          <div><h2>Solar Loma</h2><p>5 semanas</p></div>
+          <strong>$72,000 <small>MXN</small></strong>
+          <div class="status"><svg><use href="#dash"/></svg>Sin trámite con CFE</div>
+        </article>
+        <article class="quote">
+          <div><h2>Voltio Verde</h2><p>4 semanas</p></div>
+          <strong>$79,000 <small>MXN</small></strong>
+          <div class="status"><svg><use href="#check"/></svg>Incluye trámite con CFE</div>
+        </article>
+      </div>
+      <p class="lead enter">El agente compara. Tú decides.</p>
+    </section>
+    <section id="close" class="scene safe" hidden>
+      <p class="tag enter">Así te ayuda Onto</p>
+      <h1 class="enter">Tú lo pides.<br><em>Tú eliges.</em></h1>
+      <p class="lead enter">Buscar, cotizar y comparar: eso le toca al agente.</p>
+      <div class="cta enter">
+        <div><h2>Prueba Onto <svg><use href="#arrow"/></svg></h2><p>brun3y.github.io/onto</p><small>Demo con ofertas ficticias</small></div>
+        <img src="assets/onto-try-now.png" width="656" height="656" alt="QR para probar la demo pública de Onto">
+      </div>
+    </section>
+    <p class="caption safe" id="caption" hidden></p>
+  </main>
+</body>
+</html>

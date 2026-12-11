@@ -1,5 +1,15 @@
 import { expect, test } from '@playwright/test';
 
+test('the presentation fits a 320 px viewport without horizontal scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/#video');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const player = await page.locator('#onto-video').boundingBox();
+  expect(player).not.toBeNull();
+  expect(player!.x + player!.width).toBeLessThanOrEqual(320);
+});
+
 test('the presentation loads YouTube only on play and offers a direct link', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const embed = 'https://www.youtube-nocookie.com/embed/jvDGS1RnSWY?autoplay=1&playsinline=1';
