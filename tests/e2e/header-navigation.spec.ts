@@ -8,12 +8,13 @@ const sections = [
 ] as const;
 
 for (const width of [320, 600, 1280]) {
-  test(`shows the slogan and all header links at ${width}px`, async ({ page }) => {
+  test(`shows the logo and all header links at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
     const header = page.getByRole('banner');
-    const brand = header.getByRole('link', { name: 'Inicio de Onto. Tú eliges.' });
-    await expect(brand.getByText('Tú eliges', { exact: true })).toBeVisible();
+    const brand = header.getByRole('link', { name: 'Inicio de Onto', exact: true });
+    await expect(brand.locator('img')).toBeInViewport();
+    await expect(header.getByText('Tú eliges', { exact: true })).toHaveCount(0);
     const nav = header.getByRole('navigation', { name: 'Navegación principal' });
     for (const [label, id] of sections) {
       await expect(nav.getByRole('link', { name: label, exact: true })).toBeInViewport();
