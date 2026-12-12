@@ -11,7 +11,7 @@ One request. Local providers. Comparable quotes.
 
 ## About Onto
 
-Getting several quotes for the same project is hard when each offer covers something different. Onto is a Deskathon prototype that turns a conversation into a project brief you can review and edit. Once you approve it, fictional providers can quote against the same request, so you can compare price, timing, warranty, and exclusions side by side.
+Getting several quotes for the same project is hard when each offer covers something different. Onto turns a conversation into a project brief you can review and edit. In the demo, fictional providers quote against the same approved request, so you can compare price, timing, warranty, and exclusions side by side.
 
 The first connected workflow focuses on residential solar in Guadalajara and Zapopan. For example, a lower price can leave out the paperwork with Mexico’s Federal Electricity Commission (CFE). Onto surfaces that difference; the customer decides which offer fits.
 
