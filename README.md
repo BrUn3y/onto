@@ -7,7 +7,15 @@
 
 One request. Local providers. Comparable quotes.
 
-Onto has a static preview and a local quote workflow in Mexican Spanish. The static preview uses fictional providers and fixed sample quotes without a server. The local workflow saves a project, generates invitations for fictional providers, and compares quotes submitted in another tab. An opt-in Gemini on Vertex AI mode can prepare the brief and save it through Google ADK. All provider data is fictional. Neither mode searches live listings, uploads photos, or contacts businesses.
+**Author:** [BrUn3y](https://github.com/BrUn3y)
+
+## About Onto
+
+Getting several quotes for the same project is hard when each offer covers something different. Onto is a Deskathon prototype that turns a conversation into a project brief you can review and edit. Once you approve it, fictional providers can quote against the same request, so you can compare price, timing, warranty, and exclusions side by side.
+
+The first connected workflow focuses on residential solar in Guadalajara and Zapopan. For example, a lower price can leave out the paperwork with Mexico’s Federal Electricity Commission (CFE). Onto surfaces that difference; the customer decides which offer fits.
+
+The guided examples run in the browser without a backend. The connected solar workflow saves the approved brief, generates invitations, and collects quotes from separate browser tabs. An optional Gemini mode on Vertex AI can ask follow-up questions and draft the brief; Google ADK saves it only after the customer confirms it. The interface is in Mexican Spanish. Providers and quotes are fictional: the demo does not search live listings, upload photos, or contact businesses.
 
 ## Deskathon presentation
 
