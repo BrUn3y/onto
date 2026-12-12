@@ -1,5 +1,10 @@
 # Onto
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/onto-logo-dark.svg">
+  <img src="public/assets/onto-logo.svg" alt="Onto logo" width="180">
+</picture>
+
 One request. Local providers. Comparable quotes.
 
 Onto has a static preview and a local quote workflow in Mexican Spanish. The static preview uses fictional providers and fixed sample quotes without a server. The local workflow saves a project, generates invitations for fictional providers, and compares quotes submitted in another tab. An opt-in Gemini on Vertex AI mode can prepare the brief and save it through Google ADK. All provider data is fictional. Neither mode searches live listings, uploads photos, or contacts businesses.
