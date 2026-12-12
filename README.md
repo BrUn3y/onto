@@ -62,6 +62,43 @@ See the [public API deployment guide](deploy/vm/README.md) and the [protected Ge
 
 Deployment is run from Cloud Shell using the Google Cloud CLI. Google Places and Firestore are not used by the demo.
 
+## GitHub Actions pipelines
+
+[![CI](https://github.com/BrUn3y/onto/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BrUn3y/onto/actions/workflows/ci.yml)
+[![Local API](https://github.com/BrUn3y/onto/actions/workflows/local-api.yml/badge.svg?branch=main)](https://github.com/BrUn3y/onto/actions/workflows/local-api.yml)
+[![Browser E2E](https://github.com/BrUn3y/onto/actions/workflows/browser-e2e.yml/badge.svg?branch=main)](https://github.com/BrUn3y/onto/actions/workflows/browser-e2e.yml)
+[![Deploy to GitHub Pages](https://github.com/BrUn3y/onto/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/BrUn3y/onto/actions/workflows/pages.yml)
+
+The three validation workflows run independently on pull requests and pushes to `main`. All four workflows can also be started manually from the [Actions tab](https://github.com/BrUn3y/onto/actions).
+
+### CI — frontend and Deska panel ([workflow](.github/workflows/ci.yml))
+
+1. Check out the repository and set up Node.js 22 with npm caching.
+2. Install locked dependencies with `npm ci`.
+3. Type-check TypeScript and build the static site with `npm run build`.
+4. Test the standalone panel with `node --test tests/deska-panel.test.mjs`.
+
+### Local API — FastAPI and ADK ([workflow](.github/workflows/local-api.yml))
+
+1. Check out the repository and set up `uv` with Python 3.12.
+2. Run `uv run --project backend --locked --extra agent python -m unittest discover -s backend -v` to verify the quote API and ADK integration with a stub model.
+
+### Browser E2E — Playwright ([workflow](.github/workflows/browser-e2e.yml))
+
+1. Check out the repository and set up Node.js 22, `uv`, and Python 3.12.
+2. Run `npm ci` and `npx playwright install --with-deps chromium`.
+3. Run `npm run test:e2e` against the local frontend and API. This suite does not call live Vertex AI.
+
+### Deploy to GitHub Pages — static site ([workflow](.github/workflows/pages.yml))
+
+1. On a push to `main` or a manual run on `main`, proceed only if Pages is enabled with **GitHub Actions** configured as its source.
+2. Check out the repository, set up Node.js 22, and run `npm ci`.
+3. Build with `npm run build`, using the repository's `VITE_ONTO_*` variables for public frontend configuration.
+4. Configure Pages and upload `dist/` as the Pages deployment artifact.
+5. After the build job succeeds, the deploy job publishes the artifact to the `github-pages` environment.
+
+The Pages workflow runs separately from the validation workflows and deploys only the static frontend. It does not deploy either backend.
+
 ## Development tools and services
 
 | Area | Tools and services | How Onto uses them |
