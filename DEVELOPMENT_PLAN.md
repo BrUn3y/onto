@@ -39,7 +39,7 @@ Use Vite and TypeScript for the static frontend; FastAPI, Google ADK, and Gemini
 
 1. For future deployments, verify CI and Local API on the target `main` SHA. Pages uses GitHub Actions; manually run **Deploy to GitHub Pages** on `main` if needed. Publish only `dist/`; keep FastAPI, SQLite, and Vertex AI credentials private.
 2. After deploying, smoke-test the public URL in a signed-out browser on mobile and desktop. Check asset paths under `/onto/`, homepage and demo rotation, the CFE exclusion in the solar example, and the simulation label. Keep the guided examples distinct from the connected workflow.
-3. Before tagging `v0.1.0`, record the deployed SHA and smoke-test result, retain the continuous live E2E result, and have someone open the final video link without an account. See the [draft release notes](docs/RELEASE-NOTES-v0.1.0.md). Do not create or publish the tag or release without approval.
+3. Before tagging `v0.1.0`, record the deployed SHA and smoke-test result, retain the continuous live E2E result, and have someone open the final video link without an account. See the [v0.1.0 release notes](docs/RELEASE-NOTES-v0.1.0.md). Do not create or publish a tag or release without approval.
 
 ## Deskathon submission
 
