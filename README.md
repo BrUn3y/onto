@@ -9,13 +9,19 @@ One request. Local providers. Comparable quotes.
 
 Onto has a static preview and a local quote workflow in Mexican Spanish. The static preview uses fictional providers and fixed sample quotes without a server. The local workflow saves a project, generates invitations for fictional providers, and compares quotes submitted in another tab. An opt-in Gemini on Vertex AI mode can prepare the brief and save it through Google ADK. All provider data is fictional. Neither mode searches live listings, uploads photos, or contacts businesses.
 
+## Deskathon presentation
+
+<a href="https://youtu.be/jvDGS1RnSWY"><img src="public/assets/onto-video-poster.jpg" alt="Watch the 1:50 Onto Deskathon presentation on YouTube" width="560"></a>
+
+[Watch on YouTube (1:50)](https://youtu.be/jvDGS1RnSWY)
+
 ## Try the public preview
 
 [Open the Onto demo](https://brun3y.github.io/onto/#demo) without an account. It rotates through five [guided examples](docs/e2e-examples/README.md) on reload: solar, plumbing, web design, cleaning, and painting. The homepage artwork and project card match the current scenario and update when you pick another. Each example lets you edit and approve a draft, simulate invitations, and compare two sample quotes without using an API or contacting providers.
 
 [Open the connected public solar demo](https://brun3y.github.io/onto/?demo=connected#demo) to approve fictional provider invitations and compare submitted quotes. It is separate from the guided examples. In public mode, it runs without a code and does not use AI. A deployment can also offer **Probar con Gemini (requiere código)** against a separate private HTTPS API. It sends chat text to Vertex AI after activation; photos stay in the browser. See the [private Gemini deployment guide](deploy/vm/README.md#optional-private-gemini-demo-from-pages). The local workflow below also supports quote submissions and optional Gemini brief drafting.
 
-Watch the [1:50 Deskathon presentation](https://youtu.be/jvDGS1RnSWY), or see the [recorded Gemini and ADK walkthrough](https://brun3y.github.io/onto/demo-video/). The recording is not the public, no-code workflow.
+For the AI-assisted workflow, see the [recorded Gemini and ADK walkthrough](https://brun3y.github.io/onto/demo-video/). The recording is not the public, no-code workflow.
 
 ## Architecture
 
