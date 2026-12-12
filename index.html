@@ -42,6 +42,7 @@
       <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
       <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.5 6.6M4 5v6h6"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
       <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.2 2.8 7.3 7 10 4.2-2.7 7-5.8 7-10V6l-7-3Z"/><path d="m9 11 2 2 4-4"/></symbol>
       <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/></symbol>
       <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a24 24 0 0 0 18 0m-9 1v2"/></symbol>
@@ -57,7 +58,11 @@
     <header class="site-header" id="top">
       <div class="shell header-inner">
         <a class="brand" href="#top" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="117" height="36"></a>
-        <nav class="site-nav" aria-label="Navegación principal">
+        <button class="nav-toggle" type="button" aria-label="Menú de navegación" aria-controls="site-nav" aria-expanded="false" hidden>
+          <svg class="icon nav-toggle-open" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon nav-toggle-close" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Navegación principal">
           <a href="#how">Cómo funciona</a><a href="#demo">Demo</a><a href="#proveedores">Para proveedores</a><a href="#faq">Preguntas frecuentes</a>
         </nav>
         <a class="button button-outline header-cta" href="#demo">Prueba la demo <svg class="icon" aria-hidden="true"><use href="#i-up-right"/></svg></a>
