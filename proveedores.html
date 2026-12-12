@@ -25,6 +25,7 @@
   <body>
     <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4.5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
       <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 6.2L20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Zm7 12v6m-3-3h6"/></symbol>
       <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a24 24 0 0 0 18 0m-9 1v2"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 10-7 10s-7-5-7-10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
@@ -78,7 +79,44 @@
       </section>
     </main>
 
-    <footer class="site-footer"><div class="shell footer-inner"><a class="brand" href="./index.html" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="103" height="32"></a><span>Proyecto del Deskathon</span><a class="text-link" href="./index.html#demo">Ver demo <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div></footer>
+    <footer class="site-footer" id="footer">
+      <div class="shell">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <a class="brand" href="./index.html" aria-label="Inicio de Onto"><img src="/assets/onto-logo.svg" alt="" width="117" height="36"></a>
+            <p>Describe tu proyecto y compara qué incluye cada cotización.</p>
+            <span class="footer-tech"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg> Agente con Google ADK y Gemini</span>
+          </div>
+          <nav class="footer-nav" aria-label="Explorar Onto">
+            <h2>Explorar</h2>
+            <ul>
+              <li><a href="./index.html#how">Cómo funciona</a></li>
+              <li><a href="./index.html#demo">Demo interactiva</a></li>
+              <li><a href="#partner-steps-title">Cómo usarás Onto como proveedor</a></li>
+              <li><a href="./index.html#faq">Preguntas frecuentes</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-nav" aria-label="Videos de Onto">
+            <h2>Videos</h2>
+            <ul>
+              <li><a href="https://youtu.be/jvDGS1RnSWY">Video de presentación</a></li>
+              <li><a href="./demo-video/reel.html">Reel de Onto</a></li>
+            </ul>
+          </nav>
+          <nav class="footer-nav" aria-label="Onto en GitHub">
+            <h2>GitHub</h2>
+            <ul>
+              <li><a href="https://github.com/BrUn3y/onto">Repositorio de Onto</a></li>
+              <li><a href="https://github.com/BrUn3y">Edgar Bruney</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <p>Los ejemplos usan proveedores y cotizaciones ficticios.</p>
+          <a class="text-link" href="#top">Volver arriba <svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></a>
+        </div>
+      </div>
+    </footer>
 
     <dialog class="soon-dialog" id="soon-dialog" aria-labelledby="soon-title" aria-describedby="soon-description">
       <form method="dialog"><button type="submit" class="icon-button soon-close" aria-label="Cerrar aviso" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form>
