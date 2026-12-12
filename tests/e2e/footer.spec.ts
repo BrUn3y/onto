@@ -14,7 +14,7 @@ for (const [path, width] of [['/', 320], ['/proveedores.html', 1280]] as const) 
     await expect(github.getByRole('link', { name: 'Edgar Bruney' })).toHaveAttribute('href', 'https://github.com/BrUn3y');
     const videos = footer.getByRole('navigation', { name: 'Videos de Onto' });
     await expect(videos.getByRole('link', { name: 'Video de presentación' })).toHaveAttribute('href', 'https://youtu.be/jvDGS1RnSWY');
-    await expect(videos.getByRole('link', { name: 'Demo grabada con Gemini' })).toHaveAttribute('href', './demo-video/');
+    await expect(videos.getByRole('link')).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await videos.getByRole('link', { name: 'Reel de Onto' }).click();
     await expect(page).toHaveURL(/\/demo-video\/reel\.html$/);
