@@ -37,6 +37,11 @@ test('the provider page previews search without collecting registration data', a
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ofrece tus servicios. Haz que te encuentren.');
   await expect(page.getByText('Clases de guitarra a domicilio en Zapopan')).toBeVisible();
   await expect(page.getByText('Perfil de ejemplo')).toBeVisible();
+  const guide = page.getByRole('region', { name: 'Cómo usarás Onto como proveedor.' });
+  await expect(guide.getByRole('heading', { level: 3 })).toHaveText([
+    'Publica tus servicios', 'Recibe solicitudes', 'Envía tu cotización',
+  ]);
+  await expect(guide.getByRole('link', { name: 'Ver la demo como cliente' })).toHaveAttribute('href', './index.html#demo');
   await page.getByRole('button', { name: 'Registrarme como proveedor Soon' }).click();
   const dialog = page.getByRole('dialog', { name: 'Soon' });
   await expect(dialog).toContainText('El registro de proveedores aún no está abierto');
