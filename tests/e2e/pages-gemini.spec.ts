@@ -74,6 +74,7 @@ test('private Gemini requires explicit activation and routes the copied invitati
   await page.goto(site + '/#demo');
   await page.getByRole('link', { name: 'Probar con Gemini (requiere código)' }).click();
   await expect(page.getByLabel('Código de acceso')).toBeVisible();
+  await expect(page.locator('#hosted-code-info')).toHaveText('Usa el código privado y solo datos de ejemplo. Al usar el chat, el texto se enviará a Gemini en Vertex AI.');
   await expect(page.getByRole('textbox', { name: 'Tu mensaje' })).toBeDisabled();
   expect(calls).toEqual([]);
   const activate = async (value: string) => {
@@ -87,6 +88,7 @@ test('private Gemini requires explicit activation and routes the copied invitati
 
   await activate(code);
   await expect(page.getByText('Demo privada · Gemini en Vertex AI')).toBeVisible();
+  await expect(page.locator('#demo-privacy')).toHaveText('Usa solo datos de ejemplo: el resumen se guarda en el servidor y el texto se envía a Gemini en Vertex AI.');
   await page.getByRole('button', { name: 'Usar el ejemplo solar' }).click();
   await expect(page.getByText('Revisa y edita el borrador')).toBeVisible();
   expect(calls.some(call => call.path === '/api/agent/projects')).toBe(false);

@@ -432,7 +432,7 @@ async function initWorkflow(gemini: boolean) {
   const mode = privateGeminiSelected ? 'Demo privada' : hostedWorkflow ? 'Demo conectada' : 'Demo local';
   getElement('demo-mode').textContent = `${mode} · ${useGemini ? 'Gemini en Vertex AI' : 'Sin IA activa'}`;
   getElement('demo-privacy').textContent = useGemini
-    ? 'Usa solo datos de ejemplo: el resumen se guarda en el servidor y el texto se envía a Gemini en Vertex AI. Las fotos no se envían ni se analizan.'
+    ? 'Usa solo datos de ejemplo: el resumen se guarda en el servidor y el texto se envía a Gemini en Vertex AI.'
     : publicWorkflow
       ? 'Usa solo datos de ejemplo. Los proyectos y enlaces de esta demo vencen en 24 horas. Las fotos se quedan en este dispositivo.'
       : 'Usa datos de ejemplo. El resumen se guarda en el servidor; tus fotos se quedan en este dispositivo.';
@@ -462,7 +462,7 @@ function initHostedAccess() {
   panel.hidden = false;
   if (privateGeminiSelected) {
     panel.querySelector('summary')!.textContent = 'Activar la demo privada con Gemini';
-    getElement('hosted-code-info').textContent = 'Usa el código privado y solo datos de ejemplo. Al usar el chat, el texto se enviará a Gemini en Vertex AI. Las fotos no se envían ni se analizan.';
+    getElement('hosted-code-info').textContent = 'Usa el código privado y solo datos de ejemplo. Al usar el chat, el texto se enviará a Gemini en Vertex AI.';
     getElement('demo-mode').textContent = 'Demo privada · Requiere código';
     chatLog.replaceChildren();
     bubble('Activa Gemini con el código privado para iniciar la conversación.');
