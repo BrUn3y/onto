@@ -7,7 +7,7 @@ for (const [path, width] of [['/', 320], ['/proveedores.html', 1280]] as const) 
     const footer = page.getByRole('contentinfo');
     await expect(footer.getByText('Proyecto del Deskathon')).toHaveCount(0);
     await expect(footer.getByText('Agente con Google ADK y Gemini')).toBeVisible();
-    await expect(footer).toContainText('la IA solo se activa en el modo privado');
+    await expect(footer).not.toContainText('la IA solo se activa en el modo privado');
     await expect(footer).toContainText('proveedores y cotizaciones ficticios');
     const github = footer.getByRole('navigation', { name: 'Onto en GitHub' });
     await expect(github.getByRole('link', { name: 'Repositorio de Onto' })).toHaveAttribute('href', 'https://github.com/BrUn3y/onto');
